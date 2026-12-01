@@ -319,9 +319,9 @@ const person = {
         <p>I helped design this platform in 2017, and came back in 2023 to move it forward.</p>
       </div>
       <div class="tile tile-blush stat">
-        <p class="label">Cloud move</p>
-        <p class="n display">29<small>%</small></p>
-        <p>lower origin latency after our cloud move</p>
+        <p class="label">Angular upgrades</p>
+        <p class="n display">1<small> day</small></p>
+        <p>production freeze for two major Angular versions</p>
       </div>
       <div class="tile tile-yellow stat">
         <p class="label">Experience</p>
@@ -504,7 +504,6 @@ const person = {
           </p>
           <ul class="tags">
             <li>seconds of downtime</li>
-            <li>29% lower origin latency</li>
             <li>lower AWS cost</li>
             <li>CloudFront Functions</li>
             <li>AWS CDK</li>
@@ -555,7 +554,7 @@ const person = {
             class="drawing h"
             viewBox="0 0 560 186"
             role="img"
-            aria-label="After, on the new cloud platform: users, then the CloudFront edge that now handles redirects and the apps domains in CloudFront Functions, then the last nginx tier, marked next, then the SSR origin. Seconds of downtime, 29% lower origin latency."
+            aria-label="After, on the new cloud platform: users, then the CloudFront edge that now handles redirects and the apps domains in CloudFront Functions, then the last nginx tier, marked next, then the SSR origin. Seconds of downtime, no rollback."
           >
             <text class="sb" x="0" y="16" font-size="12" fill="#FFC93C" letter-spacing="2"
               >AFTER · NEW CLOUD PLATFORM</text
@@ -613,15 +612,15 @@ const person = {
               text-anchor="middle"
               letter-spacing="1">SECONDS OF DOWNTIME</text
             >
-            <rect x="202" y="158" width="226" height="24" rx="12" fill="#FFC93C"></rect>
+            <rect x="202" y="158" width="130" height="24" rx="12" fill="#FFC93C"></rect>
             <text
               class="sb"
-              x="315"
+              x="267"
               y="174"
               font-size="11"
               fill="#15211C"
               text-anchor="middle"
-              letter-spacing="1">29% LOWER ORIGIN LATENCY</text
+              letter-spacing="1">NO ROLLBACK</text
             >
           </svg>
 
@@ -629,7 +628,7 @@ const person = {
             class="drawing v"
             viewBox="0 0 320 400"
             role="img"
-            aria-label="Before and after. Before, on the older AWS setup: users, CDN, an nginx tier for redirects and the apps domains, SSR origin. After, on the new cloud platform: users, the CloudFront edge with redirects and the apps domains in CloudFront Functions, the last nginx tier marked next, SSR origin. Seconds of downtime, 29% lower origin latency."
+            aria-label="Before and after. Before, on the older AWS setup: users, CDN, an nginx tier for redirects and the apps domains, SSR origin. After, on the new cloud platform: users, the CloudFront edge with redirects and the apps domains in CloudFront Functions, the last nginx tier marked next, SSR origin. Seconds of downtime, no rollback."
           >
             <defs>
               <marker
@@ -724,15 +723,15 @@ const person = {
               text-anchor="middle"
               letter-spacing=".5">SECONDS OF DOWNTIME</text
             >
-            <rect x="162" y="372" width="158" height="24" rx="12" fill="#FFC93C"></rect>
+            <rect x="162" y="372" width="110" height="24" rx="12" fill="#FFC93C"></rect>
             <text
               class="sb"
-              x="241"
+              x="217"
               y="388"
               font-size="9.5"
               fill="#15211C"
               text-anchor="middle"
-              letter-spacing=".5">−29% ORIGIN LATENCY</text
+              letter-spacing=".5">NO ROLLBACK</text
             >
           </svg>
         </div>
