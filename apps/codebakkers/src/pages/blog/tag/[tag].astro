@@ -4,13 +4,14 @@ import Container from "@codebakkers/ui/components/Container.astro";
 import { getCollection } from "astro:content";
 import PostList from "../../../components/PostList.astro";
 import { SITE } from "../../../consts";
-import { tagHref, tagSlug } from "../../../tags";
+import { checkTagSlugs, tagHref, tagSlug } from "../../../tags";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
   const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+  checkTagSlugs(tags);
   return tags.map((tag) => ({
     params: { tag: tagSlug(tag) },
     props: { tag, tags, posts: posts.filter((p) => p.data.tags.includes(tag)) },
