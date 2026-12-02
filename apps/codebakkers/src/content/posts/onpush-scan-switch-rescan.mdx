@@ -8,7 +8,7 @@ tags: ["angular", "monorepo", "nx"]
 
 import OnPushLoop from "../../components/OnPushLoop.astro";
 
-You want your Angular components on OnPush change detection, and you have hundreds of them. Reviewing each one by hand is slow, and a test per component costs more than the switch itself. This post shows the approach we use on the platform my team looks after: a script sorts the components, a loop switches the safe ones in bulk, and tests go only to the components the script cannot judge. The scripts are at the end, ready to copy, with a skill file: the instructions an AI coding agent such as Claude Code follows to run the same steps.
+You want your Angular components on OnPush change detection, and you have hundreds of them. Reviewing each one by hand is slow, and a test per component costs more than the switch itself. This post shows the approach we use on the platform my team looks after: a script sorts the components, a loop switches the safe ones in bulk, and tests go only to the components the script cannot judge. At the end you get the scripts and a skill file: the instructions an AI coding agent such as Claude Code follows to run the same steps.
 
 ## What OnPush changes, and what it breaks
 
@@ -35,9 +35,17 @@ OnPush also skips the whole subtree. A child on Eager below an OnPush parent sto
 
 ## The insight: it is a sorting job, not a review job
 
-Most components are not a risk. Their templates read inputs, signals or the `async` pipe and nothing else. A cheap scan can find those components, so your tests and your attention go only to the few components it cannot prove.
+Most components are not a risk: their templates read only inputs, signals or the `async` pipe. A cheap scan finds them, so tests and attention go to the few it cannot judge.
 
-We did not start there. Our first attempt gave each component its own AI agent run: write tests, run a mutation check (break the code on purpose and confirm the test fails), review. It worked, but it spent a lot of time and tokens on components that turned out to be trivial. A script that sorts first gave the same safety for a fraction of the effort.
+We did not start there. Our first attempt gave each component its own AI agent run: write tests, run a mutation check (break the code on purpose and confirm the test fails), review. It worked, but it spent a lot of time and tokens on components that turned out to be trivial.
+
+## Why not Angular's own migration
+
+Angular ships [automatic migrations](https://angular.dev/reference/migrations) for standalone components, the new control flow, signal inputs and more. None of them switches change detection. A codemod must be right for every file it rewrites, and OnPush safety depends on how state changes at runtime. Our scan does not prove it either: it sorts, and anything unsure gets a test.
+
+For OnPush, Angular's answer is AI-assisted. The [Angular CLI MCP server](https://angular.dev/ai/mcp) gives a coding agent an `onpush_zoneless_migration` tool: the agent calls it for a file or folder, applies the one change it returns, and repeats until the tool says it is done. When we tried it, it gave generic instructions per file and did no sorting. That is one agent round per change, the same effort for trivial and risky components.
+
+So we split the work. A script sorts every component and switches the safe ones: cheap, and the same result on every run. The agent now sees only the Hard group, where it has to find how the state changes, write a test that drives that change and run the mutation check. The skill file at the end gives an agent those steps.
 
 <OnPushLoop />
 
@@ -48,9 +56,9 @@ The scan reads each component class and its template and puts it in one group:
 - **Safe**: reads only inputs, signals and the `async` pipe, and every child is already OnPush.
 - **Waiting**: would be safe, but a child is not OnPush yet.
 - **Hard**: writes a field in a callback, a timer or a promise, or has a getter, which can read a service or the DOM.
-- **Keep Eager**: uses an [impure pipe](https://angular.dev/guide/templates/pipes) other than `async` (a pipe marked `pure: false`), or loads components at runtime (`ViewContainerRef`, `ngComponentOutlet`). The translate pipe of ngx-translate is the common case. It may well work under OnPush, but we chose not to prove that in the same change.
+- **Keep Eager**: uses an [impure pipe](https://angular.dev/guide/templates/pipes) other than `async` (a pipe marked `pure: false`), or loads components at runtime (`ViewContainerRef`, `ngComponentOutlet`). The common case is the translate pipe of ngx-translate. It may well work under OnPush, but we chose not to prove that in the same change.
 
-Each rule is a regular expression: a guess you can review, not a proof. This is the core of `scan.mjs`, the script you can download at the end of this post:
+Each rule is a regular expression: a guess you can review, not a proof. This is the core of `scan.mjs`, which you can download at the end:
 
 ```js
 const HARD = [
@@ -70,7 +78,7 @@ const [name, reasons] = keep.length
       : ["safe", []];
 ```
 
-To find the children, the script matches each custom element in a template to a component selector in your workspace. Children from libraries outside your workspace are not checked: `--json` lists them. A template that reads an injected service (`cart.count`) also counts as Hard, because the service can change that value without telling the component. When a rule is unsure, it sends the component to Hard. A safe component that waits one more round costs little. An unsafe component that switches without a test shows stale data to a customer.
+To find the children, the script matches each custom element in a template to a component selector in your workspace. A template that reads an injected service (`cart.count`) also counts as Hard, because the service can change that value without telling the component. When a rule is unsure, it sends the component to Hard. A safe component that waits one more round costs little. An unsafe component that switches without a test shows stale data to a customer.
 
 Watch out for base classes. Angular [inherits](https://angular.dev/guide/components/inheritance) inputs, outputs, host bindings and lifecycle methods from a base class, but not the change detection setting: when our base class moved to OnPush, every subclass stayed Eager. Switch each class on its own. The scan adds the source of every base class to its subclasses, because a `subscribe(` in the base makes every subclass Hard.
 
@@ -80,13 +88,13 @@ Switch the Safe group with a script. Then scan again: the parents in Waiting wer
 
 ```bash
 rm -f safe.txt switched.txt
-while node "$D/scan.mjs" --group safe > safe.txt && [ -s safe.txt ]; do
+while node "$D/scan.mjs" --hold held.txt --group safe > safe.txt && [ -s safe.txt ]; do
   cat safe.txt >> switched.txt
   node "$D/switch.mjs" < safe.txt || break
 done
 ```
 
-`switch.mjs` adds the `changeDetection` line and the `ChangeDetectionStrategy` import. It names a file it cannot change and exits with an error, so the loop cannot run forever. Do a dry run first on a throwaway branch: count the rounds, then reset the branch. In our dry run the first round switched most of what the loop would reach, the second a handful, and the third none. That told us the size of the change before anyone reviewed a line.
+`switch.mjs` adds the `changeDetection` line and the `ChangeDetectionStrategy` import. It names a file it cannot change and exits with an error, so the loop cannot run forever. Do a dry run first on a throwaway branch: count the rounds, then reset the branch. In our dry run the rounds shrank fast and the third found nothing, so we knew the size of the change before anyone reviewed a line.
 
 ## Step 3: run the full suite on both strategies
 
@@ -99,7 +107,7 @@ npx nx run-many -t test > eager.log
 git checkout HEAD -- $(cat switched.txt)     # restore the switch
 ```
 
-The same results on both runs show the switch changes nothing on the paths your tests cover. A new failure on the OnPush run points at a component the scan got wrong, or at a spec that sets a field directly and calls `detectChanges()`. Both need a look before you merge. To keep a component on Eager, list its file in `held.txt`, put it and its switched parents back, and run the loop again with `--hold held.txt`: the scan then leaves it alone.
+The same results on both runs show the switch changes nothing on the paths your tests cover. A new failure on the OnPush run points at a component the scan got wrong, or at a spec that sets a field directly and calls `detectChanges()`. To keep a component on Eager, put it and its switched parents back and list it in `held.txt`, which the loop passes to the scan.
 
 ## Step 4: give each hard case a test that can fail
 
@@ -119,19 +127,17 @@ it("shows the price after the service emits", fakeAsync(() => {
 }));
 ```
 
-Then check that the test can fail. Break the update path on purpose, for example by turning the signal back into a plain field. The test must fail on OnPush and pass on Eager. If it passes on both, it does not guard anything, and the component stays Eager until it does. We moved the hard cases one at a time, each with its own test.
+Then check that the test can fail: keep OnPush and undo only the fix, for example by turning the signal back into a plain field. The test must fail. If it still passes, it guards nothing, and the component stays Eager until it does.
 
 ## Ship it in small merge requests
 
-We split the switch by domain, with each merge request (a pull request, in GitLab terms) under 60 files, because small merge requests are easier to review. The shared UI library went first, because the other domains use its components and their parents only become safe after it. Components that load others at runtime stayed Eager.
+We split the switch by domain, each merge request (GitLab's name for a pull request) under 60 files. The shared UI library went first: the other domains use its components, so their parents only become safe after it.
 
 ## Tradeoffs: what the scan misses, and what stays Eager
 
-The scan is text matching, not a compiler. It reads one component per file, does not follow projected content (`<ng-content>`), and misses patterns nobody wrote a rule for. It cannot see a parent that mutates an input in place. The suite on both strategies catches that, but only on the paths your tests reach. For the rest you rely on the rules, so keep them strict.
+The scan is text matching, not a compiler. It reads one component per file, does not follow projected content (`<ng-content>`), and misses patterns nobody wrote a rule for. It cannot see a parent that mutates an input in place. The suite on both strategies catches that, but only on the paths your tests reach.
 
-Keeping impure pipes on Eager leaves part of the app on the old strategy, and every parent above those components stays Eager too. We accept that for now. Moving off an impure pipe is a separate project with its own risk.
-
-If we did it again, we would write the scanner on day one and use AI agents only for the hard cases. For a large refactor where most units are mechanical, a script that sorts is cheaper and easier to review than an agent per unit.
+Keeping impure pipes on Eager also keeps every parent above them on Eager. Moving off an impure pipe is a separate project with its own risk.
 
 ## Your next step: run the scan on your own codebase
 
