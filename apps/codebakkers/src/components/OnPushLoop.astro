@@ -1,0 +1,144 @@
+---
+const label =
+  "Loop diagram: a static scan sorts every component into safe, waiting, hard and keep-Eager groups. Safe components switch to OnPush in bulk and the full test suite runs on both strategies, then a rescan makes waiting parents safe. Hard components switch only after a test with a non-input trigger passes a mutation check.";
+---
+
+<figure class="tile tile-sky dots loop">
+  <svg class="drawing h" viewBox="0 0 1080 410" role="img" aria-label={label}>
+    <defs>
+      <marker
+        id="ola"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"></path></marker
+      >
+    </defs>
+    <g stroke="#15211C" stroke-width="2.5">
+      <rect x="30" y="170" width="180" height="100" rx="18" fill="#FFFBF2"></rect>
+      <rect x="270" y="60" width="200" height="64" rx="14" fill="#A8DDB5"></rect>
+      <rect x="270" y="148" width="200" height="64" rx="14" fill="#FFFBF2"></rect>
+      <rect x="270" y="236" width="200" height="64" rx="14" fill="#FFC2B0"></rect>
+      <rect x="270" y="324" width="200" height="64" rx="14" fill="#8FCBF0"></rect>
+      <rect x="540" y="60" width="200" height="64" rx="14" fill="#FFC93C" stroke-width="3"></rect>
+      <rect x="800" y="60" width="240" height="64" rx="14" fill="#FFFBF2"></rect>
+      <rect x="540" y="236" width="220" height="64" rx="14" fill="#FFFBF2"></rect>
+      <rect x="820" y="236" width="220" height="64" rx="14" fill="#FF6B4A"></rect>
+    </g>
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+      <path d="M212 220C240 220 236 92 262 92" marker-end="url(#ola)"></path>
+      <path d="M212 220C240 220 236 180 262 180" marker-end="url(#ola)"></path>
+      <path d="M212 220C240 220 236 268 262 268" marker-end="url(#ola)"></path>
+      <path d="M212 220C240 220 236 356 262 356" marker-end="url(#ola)"></path>
+      <path d="M472 92H532" marker-end="url(#ola)"></path>
+      <path d="M742 92H792" marker-end="url(#ola)"></path>
+      <path d="M472 268H532" marker-end="url(#ola)"></path>
+      <path d="M762 268H812" marker-end="url(#ola)"></path>
+      <path d="M920 58V24H120V162" stroke-dasharray="6 5" marker-end="url(#ola)"></path>
+    </g>
+    <g fill="#15211C">
+      <text class="sb" x="48" y="196" font-size="11" opacity=".7">01 / SCAN</text>
+      <text class="sv" x="48" y="230" font-size="23">Static scan</text>
+      <text class="sm" x="48" y="254" font-size="12">every component</text>
+      <text class="sb" x="288" y="86" font-size="12">SAFE</text>
+      <text class="sm" x="288" y="108" font-size="12">inputs, signals, async</text>
+      <text class="sb" x="288" y="174" font-size="12">WAITING</text>
+      <text class="sm" x="288" y="196" font-size="12">a child is not OnPush</text>
+      <text class="sb" x="288" y="262" font-size="12">HARD</text>
+      <text class="sm" x="288" y="284" font-size="12">writes in a callback</text>
+      <text class="sb" x="288" y="350" font-size="12">KEEP EAGER</text>
+      <text class="sm" x="288" y="372" font-size="12">impure pipe, runtime load</text>
+      <text class="sb" x="558" y="84" font-size="11" opacity=".7">02 / SWITCH</text>
+      <text class="sv" x="558" y="110" font-size="20">In bulk</text>
+      <text class="sb" x="818" y="84" font-size="11" opacity=".7">03 / CHECK</text>
+      <text class="sv" x="818" y="110" font-size="20">Suite on both</text>
+      <text class="sb" x="558" y="260" font-size="11" opacity=".7">04 / TEST</text>
+      <text class="sv" x="558" y="286" font-size="18">Non-input trigger</text>
+      <text class="sb" x="838" y="260" font-size="11" opacity=".7">05 / PROVE</text>
+      <text class="sv" x="838" y="286" font-size="20">Mutation check</text>
+    </g>
+    <g class="sm" font-size="13" fill="currentColor">
+      <text x="560" y="48">rescan: parents of switched children become safe</text>
+      <text x="490" y="186">waits for the next round</text>
+      <text x="820" y="326">then switch, one case at a time</text>
+      <text x="490" y="362">stays Eager for now</text>
+    </g>
+  </svg>
+
+  <svg class="drawing v" viewBox="0 0 340 760" role="img" aria-label={label}>
+    <defs>
+      <marker
+        id="olv"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"></path></marker
+      >
+    </defs>
+    <g stroke="#15211C" stroke-width="2.5">
+      <rect x="40" y="12" width="270" height="70" rx="16" fill="#FFFBF2"></rect>
+      <rect x="40" y="110" width="270" height="56" rx="14" fill="#A8DDB5"></rect>
+      <rect x="40" y="190" width="270" height="56" rx="14" fill="#FFC93C" stroke-width="3"></rect>
+      <rect x="40" y="270" width="270" height="56" rx="14" fill="#FFFBF2"></rect>
+      <rect x="40" y="380" width="270" height="56" rx="14" fill="#FFFBF2"></rect>
+      <rect x="40" y="460" width="270" height="56" rx="14" fill="#FFC2B0"></rect>
+      <rect x="40" y="540" width="270" height="56" rx="14" fill="#FFFBF2"></rect>
+      <rect x="40" y="620" width="270" height="56" rx="14" fill="#FF6B4A"></rect>
+      <rect x="40" y="692" width="270" height="56" rx="14" fill="#8FCBF0"></rect>
+    </g>
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+      <path d="M175 168V184" marker-end="url(#olv)"></path>
+      <path d="M175 248V264" marker-end="url(#olv)"></path>
+      <path d="M175 518V534" marker-end="url(#olv)"></path>
+      <path d="M175 598V614" marker-end="url(#olv)"></path>
+      <path d="M40 298H20V47H34" stroke-dasharray="5 4" marker-end="url(#olv)"></path>
+    </g>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <path d="M310 47H328V720"></path>
+      <path d="M310 138H328M310 408H328M310 488H328M310 720H328"></path>
+    </g>
+    <g fill="#15211C">
+      <text class="sb" x="58" y="36" font-size="11" opacity=".7">01 / SCAN</text>
+      <text class="sv" x="58" y="66" font-size="22">Static scan</text>
+      <text class="sb" x="58" y="134" font-size="12">SAFE</text>
+      <text class="sm" x="58" y="154" font-size="12">inputs, signals, async</text>
+      <text class="sb" x="58" y="214" font-size="11" opacity=".7">02 / SWITCH</text>
+      <text class="sv" x="58" y="236" font-size="18">In bulk</text>
+      <text class="sb" x="58" y="294" font-size="11" opacity=".7">03 / CHECK</text>
+      <text class="sv" x="58" y="316" font-size="18">Suite on both</text>
+      <text class="sb" x="58" y="404" font-size="12">WAITING</text>
+      <text class="sm" x="58" y="424" font-size="12">next round</text>
+      <text class="sb" x="58" y="484" font-size="12">HARD</text>
+      <text class="sm" x="58" y="504" font-size="12">writes in a callback</text>
+      <text class="sb" x="58" y="564" font-size="11" opacity=".7">04 / TEST</text>
+      <text class="sv" x="58" y="586" font-size="18">Non-input trigger</text>
+      <text class="sb" x="58" y="644" font-size="11" opacity=".7">05 / PROVE</text>
+      <text class="sv" x="58" y="666" font-size="18">Mutation check</text>
+      <text class="sb" x="58" y="716" font-size="12">KEEP EAGER</text>
+      <text class="sm" x="58" y="736" font-size="12">impure pipe, runtime load</text>
+    </g>
+    <text class="sm" x="40" y="354" font-size="12" fill="currentColor"
+      >then rescan: parents become safe</text
+    >
+  </svg>
+</figure>
+
+<style>
+  .loop {
+    container-type: inline-size;
+    margin-inline: 0;
+    padding: clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+  }
+  @container (max-width: 60rem) {
+    .drawing.h {
+      display: none;
+    }
+    .drawing.v {
+      display: block;
+    }
+  }
+</style>
