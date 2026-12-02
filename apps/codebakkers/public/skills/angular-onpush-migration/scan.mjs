@@ -10,6 +10,11 @@
 //   --root <dir>                      where to look (default: the current directory)
 //   --impure translate,other          impure pipes from libraries (default: translate)
 //   --hold held.txt                   files to keep on Eager, one path per line
+//   --angular 21                      the Angular major version (default: read from node_modules)
+//
+// Angular 22 made OnPush the default, so there a component without `changeDetection` is OnPush
+// and only an explicit Eager (or the deprecated Default) is a candidate. Before 22, a component
+// without `changeDetection` is Eager.
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
@@ -31,6 +36,22 @@ const held = new Set(
         .map((f) => resolve(f))
     : [],
 );
+function angularMajor() {
+  if (opt("angular")) return Number(opt("angular"));
+  const installed = join(root, "node_modules/@angular/core/package.json");
+  if (existsSync(installed))
+    return Number(JSON.parse(readFileSync(installed, "utf8")).version.split(".")[0]);
+  const pkg = join(root, "package.json");
+  const range =
+    existsSync(pkg) && JSON.parse(readFileSync(pkg, "utf8")).dependencies?.["@angular/core"];
+  const major = range && range.match(/\d+/);
+  if (major) return Number(major[0]);
+  console.error(
+    "scan: Angular version unknown, treating a missing changeDetection as Eager (pass --angular)",
+  );
+  return 0;
+}
+const onPushByDefault = angularMajor() >= 22;
 const SKIP = new Set(["node_modules", "dist", "coverage", "tmp", ".angular", ".nx", ".git"]);
 
 function* walk(dir) {
@@ -55,7 +76,18 @@ for (const file of walk(root)) {
   if (!cls) continue;
   const info = { file, src, name: cls[1], base: cls[2], component: /@Component\s*\(/.test(src) };
   if (info.component) {
-    info.onPush = /ChangeDetectionStrategy\.OnPush/.test(src);
+    const cd = src.match(/\bchangeDetection:\s*([^,}\n]+)/);
+    const value = cd && cd[1].trim();
+    info.strategy = !cd
+      ? onPushByDefault
+        ? "onpush"
+        : "eager"
+      : /^ChangeDetectionStrategy\.OnPush$/.test(value)
+        ? "onpush"
+        : /^ChangeDetectionStrategy\.(Eager|Default)$/.test(value)
+          ? "eager"
+          : "unknown";
+    info.onPush = info.strategy === "onpush";
     const selector = src.match(/\bselector:\s*["'`]([^"'`]+)["'`]/);
     info.tags = selector
       ? selector[1]
@@ -63,14 +95,16 @@ for (const file of walk(root)) {
           .map((s) => s.trim())
           .filter((s) => /^[a-z][\w-]*$/.test(s))
       : [];
-    const inline = src.match(/\btemplate:\s*`([\s\S]*?)`/);
+    const inline = src.match(
+      /\btemplate:\s*(?:`([\s\S]*?)`|'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/,
+    );
     const url = src.match(/\btemplateUrl:\s*["'`]([^"'`]+)["'`]/);
     const tplPath = url && join(dirname(file), url[1]);
     info.template = inline
-      ? inline[1]
+      ? (inline[1] ?? inline[2] ?? inline[3])
       : tplPath && existsSync(tplPath)
         ? readFileSync(tplPath, "utf8")
-        : "";
+        : null;
   }
   classes.set(info.name, info);
 }
@@ -103,21 +137,24 @@ const results = [];
 for (const c of classes.values()) {
   if (!c.component || c.onPush) continue;
   const src = withBases(c);
-  const pipes = [...c.template.matchAll(/(?<!\|)\|(?!\|)\s*([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+  const template = c.template ?? "";
+  const pipes = [...template.matchAll(/(?<!\|)\|(?!\|)\s*([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
   const injected = [
     ...src.matchAll(
       /(?:(?:private|public|protected|readonly)\s+(\w+)\s*:|(\w+)\s*=\s*inject\s*\()/g,
     ),
   ].map((m) => m[1] ?? m[2]);
-  const children = [...new Set([...c.template.matchAll(/<([a-z][\w]*-[\w-]*)/g)].map((m) => m[1]))];
+  const children = [...new Set([...template.matchAll(/<([a-z][\w]*-[\w-]*)/g)].map((m) => m[1]))];
 
   const keep = held.has(c.file) ? ["held back by hand"] : [];
   const impureUsed = pipes.filter((p) => impure.has(p));
   if (impureUsed.length) keep.push(`impure pipe: ${[...new Set(impureUsed)].join(", ")}`);
-  if (DYNAMIC.test(src + c.template)) keep.push("loads components at runtime");
+  if (DYNAMIC.test(src + template)) keep.push("loads components at runtime");
   const hard = HARD.filter(([re]) => re.test(src)).map(([, why]) => why);
-  const readsService = injected.filter((name) => new RegExp(`\\b${name}\\s*\\.`).test(c.template));
+  const readsService = injected.filter((name) => new RegExp(`\\b${name}\\s*\\.`).test(template));
   if (readsService.length) hard.push(`template reads service state: ${readsService.join(", ")}`);
+  if (c.template === null) hard.push("template not found");
+  if (c.strategy === "unknown") hard.push("changeDetection is set from an expression");
   const eagerChildren = children.filter((t) => byTag.has(t) && !byTag.get(t).onPush);
   const external = children.filter((t) => !byTag.has(t));
 

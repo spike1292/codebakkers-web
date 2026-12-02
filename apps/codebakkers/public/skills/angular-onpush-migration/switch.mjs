@@ -16,13 +16,15 @@ let failed = 0;
 
 for (const file of files) {
   let src = readFileSync(file, "utf8");
-  if (/ChangeDetectionStrategy\.OnPush/.test(src)) continue;
+  if (/\bchangeDetection:\s*ChangeDetectionStrategy\.OnPush\b/.test(src)) continue;
 
-  if (/\bchangeDetection:\s*ChangeDetectionStrategy\.\w+/.test(src)) {
-    src = src.replace(
-      /\bchangeDetection:\s*ChangeDetectionStrategy\.\w+/,
-      "changeDetection: ChangeDetectionStrategy.OnPush",
-    );
+  const cd = src.match(/\bchangeDetection:\s*([^,}\n]+)/);
+  if (cd && !/^ChangeDetectionStrategy\.(Eager|Default)$/.test(cd[1].trim())) {
+    console.error(`skipped ${file}: changeDetection is "${cd[1].trim()}", change it by hand`);
+    failed++;
+    continue;
+  } else if (cd) {
+    src = src.replace(cd[0], "changeDetection: ChangeDetectionStrategy.OnPush");
   } else if (/@Component\s*\(\s*\{/.test(src)) {
     src = src.replace(
       /@Component\s*\(\s*\{/,
