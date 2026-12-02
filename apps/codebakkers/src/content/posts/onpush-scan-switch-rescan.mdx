@@ -3,10 +3,10 @@ title: "OnPush for hundreds of Angular components: a script sorts, an AI agent t
 description: "How a static scan and a rescan loop move most Angular components to OnPush, why Angular's own migration does not cover it, and where an AI agent still helps, with a skill and scripts to run it yourself."
 pubDate: 2026-12-07
 type: deep-dive
-tags: ["angular", "monorepo", "nx"]
+tags: ["angular", "change-detection", "ai-agents", "migration"]
 ---
 
-import OnPushLoop from "../../components/OnPushLoop.astro";
+import OnPushSteps from "../../components/OnPushSteps.astro";
 
 You want your Angular components on OnPush change detection, and you have hundreds of them. Reviewing each one by hand is slow, and a test per component costs more than the switch itself. This post shows the approach we use on the platform my team looks after: a script sorts the components, a loop switches the safe ones in bulk, and tests go only to the components the script cannot judge. At the end you get the scripts and a skill file: the instructions an AI coding agent such as Claude Code follows to run the same steps.
 
@@ -47,7 +47,7 @@ For OnPush, Angular's answer is AI-assisted. The [Angular CLI MCP server](https:
 
 So we split the work. A script sorts every component and switches the safe ones: cheap, and the same result on every run. The agent now sees only the Hard group, where it has to find how the state changes, write a test that drives that change and run the mutation check. The skill file at the end gives an agent those steps.
 
-<OnPushLoop />
+<OnPushSteps />
 
 ## Step 1: sort every component into four groups
 
