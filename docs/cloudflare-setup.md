@@ -147,37 +147,46 @@ Data shows up under **Web Analytics** within a few minutes of the first real pag
 
 ## 8. Search for Agents
 
-Search for Agents (beta) gives agents a search endpoint on the zone: `GET /.well-known/search?q=...`
-returns Markdown chunks. Cloudflare builds the index and **adds the `agent:*` meta tags to the
-`<head>` of every HTML response itself**. The site adds no tags, and nothing in `public/`
-(`_redirects`, `robots.txt`) blocks the path. Do this for the **codebakkers.com** zone only;
-henkbakker.net only redirects.
+[Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) is in
+beta on all plans. It indexes site content and serves search results in Markdown at
+`GET /.well-known/search?q=...`. Cloudflare adds `agent:instructions`, `agent:endpoint`,
+`agent:method` and `agent:documentation` meta tags to the `<head>` of HTML responses.
 
 ### Turn it on
 
-1. Cloudflare dashboard, select **codebakkers.com**, then **Overview**.
+1. In the Cloudflare dashboard, select **codebakkers.com** and open **Overview**.
 2. Under **Quick Actions**, turn on **Search for Agents**.
-3. Read the default settings and the pricing notice, then confirm.
+3. Review the default settings and pricing notice, then confirm.
+4. Wait for AI Search to crawl and index the site before testing.
 
-This creates an AI Search instance named `search-for-agents-<ZONE_ID>` with `https://codebakkers.com`
-as the source (parse type Discover). The docs say the feature can be enabled with the API but give no
-endpoint, so use the dashboard. Markdown for Agents (`PATCH /zones/{zone_tag}/settings/content_converter`,
-`{"value": "on"}`, token with **Zone Settings · Edit**) is a separate toggle and not needed here.
+This creates an AI Search instance named `search-for-agents-<ZONE_ID>` in the `default` namespace.
+It uses `https://codebakkers.com` as its source and Discover as its crawl mode.
+
+[Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/)
+is optional. It converts individual pages to Markdown on request and is available on Pro,
+Business and Enterprise plans and to SSL for SaaS customers.
 
 ### Free-plan limits
 
-AI Search billing began on 2026-12-01. On the Free plan: 500 pages crawled per day, 1,000 semantic
-queries and 1,000 full-text queries per month. This site is far below that.
+[AI Search billing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/) began on
+2026-12-01. Workers Free allows up to 500 pages crawled per day and includes 1,000 semantic queries
+and 1,000 full-text queries per month.
 
 ### Test
 
+Check for Markdown results with source references:
+
 ```bash
-curl --get "https://codebakkers.com/.well-known/search" --data-urlencode "q=Kubernetes migration"
-curl -s https://codebakkers.com/ | grep -o '<meta name="agent:[^>]*>'
+curl --fail --silent --show-error --get 'https://codebakkers.com/.well-known/search' \
+  --data-urlencode 'q=Kubernetes migration'
 ```
 
-The first returns Markdown with source references. The second shows the injected tags. Indexing takes
-a while after the toggle, so an empty result right away is normal.
+Check for the four discovery tags by name:
+
+```bash
+curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakkers.com/' |
+  grep -oE 'name="agent:(instructions|endpoint|method|documentation)"'
+```
 
 ## Verify
 
