@@ -103,17 +103,17 @@ The Safe group gets no new tests. Instead, commit the switch as one commit and r
 sort -u switched.txt > files.txt
 if [ -s files.txt ]; then
   npx nx run-many -t test > onpush.log
-  xargs git checkout HEAD~1 -- < files.txt   # back to Eager for one run
+  git checkout HEAD~1 --pathspec-from-file=files.txt   # back to Eager
   npx nx run-many -t test > eager.log
-  xargs git checkout HEAD -- < files.txt     # restore the switch
+  git checkout HEAD --pathspec-from-file=files.txt     # restore
 fi
 ```
 
-The same results on both runs show the switch changes nothing on the paths your tests cover. A new failure on the OnPush run points at a component the scan got wrong, or at a spec that sets a field directly and calls `detectChanges()`. To keep a component on Eager, put it and its switched parents back and list it in `held.txt`, which the loop passes to the scan.
+(`--pathspec-from-file` needs git 2.25+.) The same results on both runs show the switch changes nothing on the paths your tests cover. A new failure on the OnPush run points at a component the scan got wrong, or at a spec that sets a field directly and calls `detectChanges()`. To keep a component on Eager, put it and its switched parents back and list it in `held.txt`, which the loop passes to the scan.
 
 ## Step 4: give each hard case a test that can fail
 
-A test that only changes an input proves nothing here: a new input value always marks the component for check, on both strategies. Use a trigger that is not an input, such as a stream, a timer or a promise. A synchronous stream needs no `fakeAsync`, so this test runs with and without Zone.js:
+A test that only changes an input proves nothing here: a new input value always marks the component for check, on both strategies. Use a trigger that is not an input: a stream, a timer or a promise. This test assumes Zone.js, which most apps full of Eager components run on:
 
 ```ts
 it("shows the price after the service emits", () => {
@@ -128,7 +128,7 @@ it("shows the price after the service emits", () => {
 });
 ```
 
-Then check that the test can fail: keep OnPush and undo only the fix, for example by turning the signal back into a plain field. The test must fail. If it still passes, it guards nothing, and the component stays Eager until it does.
+Then check that the test can fail: keep OnPush and undo only the fix, for example turn the signal back into a plain field. The test must fail. If it still passes, it guards nothing, and the component stays Eager until it does.
 
 ## Ship it in small merge requests
 
@@ -211,9 +211,9 @@ so earlier rounds stay listed. Then run the formatter on the files in
 sort -u switched.txt > files.txt
 if [ -s files.txt ]; then
   <test command> > onpush.log
-  xargs git checkout HEAD~1 -- < files.txt   # back to Eager for one run
+  git checkout HEAD~1 --pathspec-from-file=files.txt   # back to Eager
   <test command> > eager.log
-  xargs git checkout HEAD -- < files.txt     # restore the switch
+  git checkout HEAD --pathspec-from-file=files.txt     # restore
 fi
 ```
 
@@ -224,9 +224,9 @@ its component to `held.txt`, put it back on Eager with every switched component 
 ## 4. Hard cases, one at a time
 
 For each `hard` component: write a test that changes state without an input (emit on the stream,
-resolve the promise, set the signal), then call `fixture.detectChanges()` and assert the DOM. A
-synchronous stream needs no `fakeAsync`, so the test runs with and without Zone.js. It must pass on
-Eager. Switch the component and make the state reach the template (a signal, `toSignal`, the
+resolve the promise, set the signal), then call `fixture.detectChanges()` and assert the DOM. The
+tests run on Zone.js, as an app full of Eager components does (zoneless, Eager needs signals too).
+It must pass on Eager. Switch the component and make the state reach the template (a signal, `toSignal`, the
 `async` pipe, `markForCheck()`): it must pass. Mutation check: undo only that fix and keep OnPush.
 The test must fail; if it passes, improve it or keep the component on Eager. Commit each one.
 

@@ -53,9 +53,9 @@ so earlier rounds stay listed. Then run the formatter on the files in
 sort -u switched.txt > files.txt
 if [ -s files.txt ]; then
   <test command> > onpush.log
-  xargs git checkout HEAD~1 -- < files.txt   # back to Eager for one run
+  git checkout HEAD~1 --pathspec-from-file=files.txt   # back to Eager
   <test command> > eager.log
-  xargs git checkout HEAD -- < files.txt     # restore the switch
+  git checkout HEAD --pathspec-from-file=files.txt     # restore
 fi
 ```
 
@@ -66,9 +66,9 @@ its component to `held.txt`, put it back on Eager with every switched component 
 ## 4. Hard cases, one at a time
 
 For each `hard` component: write a test that changes state without an input (emit on the stream,
-resolve the promise, set the signal), then call `fixture.detectChanges()` and assert the DOM. A
-synchronous stream needs no `fakeAsync`, so the test runs with and without Zone.js. It must pass on
-Eager. Switch the component and make the state reach the template (a signal, `toSignal`, the
+resolve the promise, set the signal), then call `fixture.detectChanges()` and assert the DOM. The
+tests run on Zone.js, as an app full of Eager components does (zoneless, Eager needs signals too).
+It must pass on Eager. Switch the component and make the state reach the template (a signal, `toSignal`, the
 `async` pipe, `markForCheck()`): it must pass. Mutation check: undo only that fix and keep OnPush.
 The test must fail; if it passes, improve it or keep the component on Eager. Commit each one.
 
