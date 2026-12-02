@@ -1,0 +1,138 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Container from "@codebakkers/ui/components/Container.astro";
+import { getCollection } from "astro:content";
+import PostList from "../../../components/PostList.astro";
+import { SITE } from "../../../consts";
+import { checkTagSlugs, tagHref, tagSlug } from "../../../tags";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+  checkTagSlugs(tags);
+  return tags.map((tag) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, tags, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, tags, posts } = Astro.props;
+const others = tags.filter((t) => t !== tag);
+---
+
+<BaseLayout
+  title={`#${tag} · Blog · ${SITE.title}`}
+  description={`Posts about ${tag} on ${SITE.title}.`}
+>
+  <Container>
+    <section class="bento" aria-labelledby="tag-h">
+      <div class="tile tile-pine head-tile">
+        <div>
+          <p class="mono">Topic</p>
+          <h1 id="tag-h" class="display">#{tag}</h1>
+          <p class="sub">{posts.length === 1 ? "1 post" : `${posts.length} posts`}</p>
+        </div>
+        <nav class="side" aria-label="Other topics">
+          <a class="all" href="/blog/">All posts</a>
+          {
+            others.length > 0 && (
+              <ul class="chips">
+                {others.map((t) => (
+                  <li class="chip">
+                    <a href={tagHref(t)}>#{t}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </nav>
+      </div>
+    </section>
+
+    <section class="bento" aria-label={`Posts about ${tag}`}>
+      <div class="tile list-tile">
+        <PostList posts={posts} />
+      </div>
+    </section>
+  </Container>
+</BaseLayout>
+
+<style>
+  .head-tile {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 1.25rem 2rem;
+    padding: clamp(1.4rem, 1rem + 1.4vw, 2.25rem);
+  }
+  .head-tile h1 {
+    font-size: var(--step-4);
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .sub {
+    margin-top: 0.35rem;
+    font-size: var(--step-2);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--tile-accent);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    max-width: 30rem;
+  }
+  .all {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: var(--cb-yellow);
+    color: var(--cb-ink);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .all:hover {
+    color: var(--cb-ink);
+    text-decoration: underline;
+  }
+  .chip {
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .chip a {
+    display: block;
+    padding: 0.3rem 0.8rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .chip a:hover {
+    text-decoration: underline;
+  }
+  .list-tile {
+    grid-column: 1 / -1;
+    padding: 0.6rem 1.75rem;
+  }
+  @media (max-width: 56rem) {
+    .head-tile {
+      grid-template-columns: 1fr;
+    }
+    .list-tile {
+      padding: 0.4rem 1.1rem;
+    }
+  }
+</style>
