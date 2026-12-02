@@ -1,0 +1,124 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { tagSlug } from "../tags";
+
+interface Props {
+  posts: CollectionEntry<"posts">[];
+}
+
+const { posts } = Astro.props;
+const fmt = (d: Date) =>
+  d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" }).toUpperCase();
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<ul class="list">
+  {
+    posts.map((post) => (
+      <li data-tags={post.data.tags.map(tagSlug).join(" ")}>
+        <a href={`/blog/${post.id}/`}>
+          <span class={`marker ${post.data.type === "deep-dive" ? "m-dd" : "m-fr"}`}>
+            {post.data.type === "deep-dive" ? "Deep dive" : "Field report"}
+          </span>
+          <span>
+            <span class="t">{post.data.title}</span>
+            <span class="d">{post.data.description}</span>
+          </span>
+          <span class="tags">
+            {post.data.tags.map((t) => (
+              <span>{t}</span>
+            ))}
+          </span>
+          <time datetime={iso(post.data.pubDate)}>{fmt(post.data.pubDate)}</time>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .list a {
+    display: grid;
+    grid-template-columns: 9rem 1fr 15rem 7.5rem;
+    align-items: center;
+    gap: 0.6rem 1.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 2px dashed var(--color-border);
+    color: inherit;
+    text-decoration: none;
+  }
+  .list li:last-child a {
+    border-bottom: 0;
+  }
+  .list a:hover .t {
+    text-decoration: underline 3px var(--cb-coral);
+  }
+  .marker {
+    justify-self: start;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cb-ink);
+  }
+  .t {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .d {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--color-muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tags span {
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  time {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+  .m-fr {
+    background: var(--cb-coral);
+  }
+  .m-dd {
+    background: var(--cb-sky);
+  }
+
+  @media (max-width: 56rem) {
+    .list a {
+      grid-template-columns: 1fr auto;
+    }
+    .list a > span:nth-child(2),
+    .tags {
+      grid-column: 1 / -1;
+    }
+    .list a > time {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+</style>
