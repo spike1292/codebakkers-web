@@ -7,6 +7,9 @@ tags: ["angular", "monorepo", "nx"]
 ---
 
 import OnPushLoop from "../../components/OnPushLoop.astro";
+import OnPushVariantA from "../../components/OnPushVariantA.astro";
+import OnPushVariantB from "../../components/OnPushVariantB.astro";
+import OnPushVariantC from "../../components/OnPushVariantC.astro";
 
 You want your Angular components on OnPush change detection, and you have hundreds of them. Reviewing each one by hand is slow, and a test per component costs more than the switch itself. This post shows the approach we use on the platform my team looks after: a script sorts the components, a loop switches the safe ones in bulk, and tests go only to the components the script cannot judge. At the end you get the scripts and a skill file: the instructions an AI coding agent such as Claude Code follows to run the same steps.
 
@@ -46,6 +49,20 @@ Angular ships [automatic migrations](https://angular.dev/reference/migrations) f
 For OnPush, Angular's answer is AI-assisted. The [Angular CLI MCP server](https://angular.dev/ai/mcp) gives a coding agent an `onpush_zoneless_migration` tool: the agent calls it for a file or folder, applies the one change it returns, and repeats until the tool says it is done. When we tried it, it gave generic instructions per file and did no sorting. That is one agent round per change, the same effort for trivial and risky components.
 
 So we split the work. A script sorts every component and switches the safe ones: cheap, and the same result on every run. The agent now sees only the Hard group, where it has to find how the state changes, write a test that drives that change and run the mutation check. The skill file at the end gives an agent those steps.
+
+**Diagram variant A: who does what**
+
+<OnPushVariantA />
+
+**Diagram variant B: rounds on a component tree**
+
+<OnPushVariantB />
+
+**Diagram variant C: six numbered steps**
+
+<OnPushVariantC />
+
+**Current diagram, for comparison**
 
 <OnPushLoop />
 

@@ -1,0 +1,69 @@
+---
+const label =
+  "Rounds on a component tree: in round 1 the script switches the leaves Price, Button and Logo, in round 2 their parent Card. Header subscribes, so it is hard and waits for an AI agent to write a test. Page waits for Header. Round 3 finds nothing safe and the loop stops.";
+---
+
+<figure class="tile tile-sky dots variant">
+  <svg class="drawing" viewBox="0 0 640 440" role="img" aria-label={label}>
+    <defs
+      ><marker
+        id="vaB"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="10"
+        markerHeight="10"
+        markerUnits="userSpaceOnUse"
+        orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"></path></marker
+      ></defs
+    >
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <path d="M320 80V104H170V128M320 104H470V128"></path>
+      <path d="M170 190V214H95V238M170 214H255V238M470 190V238"></path>
+    </g>
+    <g stroke="#15211C" stroke-width="2.5">
+      <rect x="245" y="20" width="150" height="60" rx="12" fill="#FFFBF2"></rect>
+      <rect x="95" y="130" width="150" height="60" rx="12" fill="#A8DDB5"></rect>
+      <rect x="395" y="130" width="150" height="60" rx="12" fill="#FFC2B0"></rect>
+      <rect x="20" y="240" width="150" height="60" rx="12" fill="#A8DDB5"></rect>
+      <rect x="180" y="240" width="150" height="60" rx="12" fill="#A8DDB5"></rect>
+      <rect x="395" y="240" width="150" height="60" rx="12" fill="#A8DDB5"></rect>
+    </g>
+    <g fill="#15211C">
+      <text class="sb" x="259" y="44" font-size="13">PAGE</text>
+      <text class="sm" x="259" y="66" font-size="11">waits for Header</text>
+      <text class="sb" x="109" y="154" font-size="13">CARD</text>
+      <text class="sm" x="109" y="176" font-size="11">round 2</text>
+      <text class="sb" x="409" y="154" font-size="13">HEADER</text>
+      <text class="sm" x="409" y="176" font-size="11">subscribes: hard</text>
+      <text class="sb" x="34" y="264" font-size="13">PRICE</text>
+      <text class="sm" x="34" y="286" font-size="11">round 1</text>
+      <text class="sb" x="194" y="264" font-size="13">BUTTON</text>
+      <text class="sm" x="194" y="286" font-size="11">round 1</text>
+      <text class="sb" x="409" y="264" font-size="13">LOGO</text>
+      <text class="sm" x="409" y="286" font-size="11">round 1</text>
+    </g>
+    <g stroke="#15211C" stroke-width="2">
+      <rect x="20" y="326" width="16" height="16" rx="4" fill="#A8DDB5"></rect>
+      <rect x="20" y="354" width="16" height="16" rx="4" fill="#FFC2B0"></rect>
+      <rect x="20" y="382" width="16" height="16" rx="4" fill="#FFFBF2"></rect>
+    </g>
+    <g class="sm" font-size="12" fill="currentColor">
+      <text x="46" y="339">switched by the script, round by round, leaves first</text>
+      <text x="46" y="367">hard: an AI agent writes a test, then switches it</text>
+      <text x="46" y="395">waits until all its children are OnPush</text>
+      <text x="20" y="428">Round 3 finds nothing Safe: the loop stops. Page follows Header.</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .variant {
+    margin-inline: 0;
+    padding: clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+  }
+  .variant svg {
+    width: 100%;
+    height: auto;
+  }
+</style>
