@@ -145,6 +145,49 @@ Data shows up under **Web Analytics** within a few minutes of the first real pag
 
 ---
 
+## 8. Search for Agents
+
+[Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) is in
+beta on all plans. It indexes site content and serves search results in Markdown at
+`GET /.well-known/search?q=...`. Cloudflare adds `agent:instructions`, `agent:endpoint`,
+`agent:method` and `agent:documentation` meta tags to the `<head>` of HTML responses.
+
+### Turn it on
+
+1. In the Cloudflare dashboard, select **codebakkers.com** and open **Overview**.
+2. Under **Quick Actions**, turn on **Search for Agents**.
+3. Review the default settings and pricing notice, then confirm.
+4. Wait for AI Search to crawl and index the site before testing.
+
+This creates an AI Search instance named `search-for-agents-<ZONE_ID>` in the `default` namespace.
+It uses `https://codebakkers.com` as its source and Discover as its crawl mode.
+
+[Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/)
+is optional. It converts individual pages to Markdown on request and is available on Pro,
+Business and Enterprise plans and to SSL for SaaS customers.
+
+### Free-plan limits
+
+[AI Search billing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/) began on
+2026-12-01. Workers Free allows up to 500 pages crawled per day and includes 1,000 semantic queries
+and 1,000 full-text queries per month.
+
+### Test
+
+Check for Markdown results with source references:
+
+```bash
+curl --fail --silent --show-error --get 'https://codebakkers.com/.well-known/search' \
+  --data-urlencode 'q=Kubernetes migration'
+```
+
+Check for the four discovery tags by name:
+
+```bash
+curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakkers.com/' |
+  grep -oE 'name="agent:(instructions|endpoint|method|documentation)"'
+```
+
 ## Verify
 
 - [ ] Both zones **Active** in Cloudflare
@@ -179,4 +222,6 @@ devDependency used locally). Pin `wranglerVersion` in the workflow if you ever n
 - [Cloudflare Pages — Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
 - [Cloudflare Pages — Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 - [Onboard a domain to Cloudflare](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/)
+- [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/)
+- [AI Search limits and pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/)
 - [cloudflare/wrangler-action](https://github.com/cloudflare/wrangler-action)
