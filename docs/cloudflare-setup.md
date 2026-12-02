@@ -145,6 +145,40 @@ Data shows up under **Web Analytics** within a few minutes of the first real pag
 
 ---
 
+## 8. Search for Agents
+
+Search for Agents (beta) gives agents a search endpoint on the zone: `GET /.well-known/search?q=...`
+returns Markdown chunks. Cloudflare builds the index and **adds the `agent:*` meta tags to the
+`<head>` of every HTML response itself**. The site adds no tags, and nothing in `public/`
+(`_redirects`, `robots.txt`) blocks the path. Do this for the **codebakkers.com** zone only;
+henkbakker.net only redirects.
+
+### Turn it on
+
+1. Cloudflare dashboard, select **codebakkers.com**, then **Overview**.
+2. Under **Quick Actions**, turn on **Search for Agents**.
+3. Read the default settings and the pricing notice, then confirm.
+
+This creates an AI Search instance named `search-for-agents-<ZONE_ID>` with `https://codebakkers.com`
+as the source (parse type Discover). The docs say the feature can be enabled with the API but give no
+endpoint, so use the dashboard. Markdown for Agents (`PATCH /zones/{zone_tag}/settings/content_converter`,
+`{"value": "on"}`, token with **Zone Settings · Edit**) is a separate toggle and not needed here.
+
+### Free-plan limits
+
+AI Search billing began on 2026-12-01. On the Free plan: 500 pages crawled per day, 1,000 semantic
+queries and 1,000 full-text queries per month. This site is far below that.
+
+### Test
+
+```bash
+curl --get "https://codebakkers.com/.well-known/search" --data-urlencode "q=Kubernetes migration"
+curl -s https://codebakkers.com/ | grep -o '<meta name="agent:[^>]*>'
+```
+
+The first returns Markdown with source references. The second shows the injected tags. Indexing takes
+a while after the toggle, so an empty result right away is normal.
+
 ## Verify
 
 - [ ] Both zones **Active** in Cloudflare
@@ -179,4 +213,6 @@ devDependency used locally). Pin `wranglerVersion` in the workflow if you ever n
 - [Cloudflare Pages — Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
 - [Cloudflare Pages — Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 - [Onboard a domain to Cloudflare](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/)
+- [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/)
+- [AI Search limits and pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/)
 - [cloudflare/wrangler-action](https://github.com/cloudflare/wrangler-action)
