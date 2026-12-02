@@ -1,6 +1,6 @@
 ---
-title: "Moving a large Angular codebase to OnPush: scan, switch, rescan"
-description: "How a static scan and a rescan loop move most components to OnPush change detection, so tests and review go only to the components a script cannot judge."
+title: "OnPush for hundreds of Angular components: a script sorts, an AI agent takes the hard cases"
+description: "How a static scan and a rescan loop move most Angular components to OnPush, why Angular's own migration does not cover it, and where an AI agent still helps, with a skill and scripts to run it yourself."
 pubDate: 2026-12-07
 type: deep-dive
 tags: ["angular", "monorepo", "nx"]
@@ -141,7 +141,7 @@ Keeping impure pipes on Eager also keeps every parent above them on Eager. Movin
 
 ## Your next step: run the scan on your own codebase
 
-The skill and both scripts are on this site. Put them in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. If you run the scripts yourself, any folder works:
+The skill and both scripts are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/angular-onpush-migration). Put them in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. If you run the scripts yourself, any folder works:
 
 ```bash
 D=.claude/skills/angular-onpush-migration
@@ -150,9 +150,9 @@ curl -fsSL "https://codebakkers.com/skills/angular-onpush-migration/{SKILL.md,sc
 node "$D/scan.mjs"
 ```
 
-The scan only reads files. Run it from the root of your workspace: it prints the four groups, with the reason for each component. That list is your plan. Read [`scan.mjs`](https://codebakkers.com/skills/angular-onpush-migration/scan.mjs) (150 lines) and [`switch.mjs`](https://codebakkers.com/skills/angular-onpush-migration/switch.mjs) (50 lines) before you run them.
+The scan only reads files. Run it from the root of your workspace: it prints the four groups, with the reason for each component. That list is your plan. Read [`scan.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-onpush-migration/scan.mjs) (150 lines) and [`switch.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-onpush-migration/switch.mjs) (50 lines) before you run them.
 
-Two things to change for your codebase: pass `--impure` with the impure pipes your libraries ship (the default is `translate`), and put your own test command in step 3. This is the skill file, with the steps and the rules for an agent or for you:
+Two things to change for your codebase: pass `--impure` with the impure pipes your libraries ship (the default is `translate`), and put your own test command in step 3. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-onpush-migration/SKILL.md), with the steps and the rules for an agent or for you:
 
 ````md
 ---
