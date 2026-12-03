@@ -73,12 +73,12 @@ Keep the runtime flag next to the define. The define answers "may this app ever 
 
 Angular already has tools for looking inside a build. `ng build --stats-json` writes esbuild metafiles for [esbuild's analyzer](https://esbuild.github.io/analyze/), and [source-map-explorer](https://github.com/danvk/source-map-explorer) maps the bytes of the files you pass to their sources. Both answer "what is in this file?". Neither answers "is this package anywhere in this build, browser and server, and does it load at start?" as a check that fails CI. Budgets in `angular.json` match bundle names, not packages.
 
-So we wrote a small script. It reads the source map next to each built file and adds up the bytes that come from `node_modules/<pkg>/`. It also follows the imports between the built files: a file that an entry (a built file nothing else imports) reaches through static imports is `eager`, and a file only an `import()` reaches is `lazy`. On the fresh app with the runtime guard, it printed:
+So we wrote a small script. It reads the source map next to each built file and adds up the bytes that come from `node_modules/<pkg>/`. It also follows the imports between the built files, starting from the entries: the scripts the HTML pages load and the server's `server.mjs`. A file an entry reaches through static imports is `eager`, a file only an `import()` reaches is `lazy`, and a file nothing reaches is `orphan`. On the fresh app with the runtime guard, it printed:
 
 ```text
-lazy     16159 B  @opentelemetry/api  browser/chunk-433N2C6Y.js
-lazy     16159 B  @opentelemetry/api  server/chunk-HMNCGKVV.mjs
-lazy     16159 B  @opentelemetry/api  server/chunk-T2VOHMS2.mjs
+lazy      16159 B  @opentelemetry/api  browser/chunk-433N2C6Y.js
+lazy      16159 B  @opentelemetry/api  server/chunk-HMNCGKVV.mjs
+lazy      16159 B  @opentelemetry/api  server/chunk-T2VOHMS2.mjs
 ```
 
 With the `define` guard it printed `absent @opentelemetry/api`. To keep it that way, `--absent` makes the script exit 1 when it finds a package, so one step after the build fails the pipeline when the package comes back:
@@ -94,7 +94,7 @@ A define is fixed at build time, so each value is its own build. Per app that co
 
 The scan needs source maps, and source maps can show your source to anyone who fetches them. Scan the build you deploy, with `"sourceMap": { "scripts": true, "hidden": true }` in its configuration: Angular writes the maps but leaves the link to them out of the built files. Then leave the `.map` files out of the upload.
 
-The scan only counts bytes that the maps attribute to a package in `node_modules`. Your own code does not count, and neither does a package that another package bundled without maps. Like the analyzer, it cannot tell whether any code path still calls an `import()`, so an orphan chunk shows as `lazy` too. On the server, Angular loads `main.server.mjs` itself through `import()`, so the scan calls that file lazy, which there means "loads on the first request".
+The scan only counts bytes that the maps attribute to a package in `node_modules`. Your own code does not count, and neither does a package that another package bundled without maps. Built files without a map, such as Angular's generated manifests, are listed as not measured. The scan reads files and does not run them, so an `import()` that is still in the code but never runs shows as `lazy`. On the server, Angular loads `main.server.mjs` itself through `import()`, so the scan calls that file lazy, which there means "loads on the first request".
 
 Next time we would make "which app may load this" a build-time fact from the first commit, and put the scan in CI on the same day.
 
@@ -111,7 +111,7 @@ ng build --source-map
 node "$D/footprint.mjs" dist/<your-app> <package-you-expect-gone>
 ```
 
-curl fills `#1` with each name from the braces. The script only reads files. Change `dist/<your-app>` to the folder that holds `browser/` and `server/`, and name the packages you expect to be gone. Read [`footprint.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/footprint.mjs) (about 140 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/SKILL.md), with the steps and the rules for an agent or for you:
+curl fills `#1` with each name from the braces. The script only reads files. Change `dist/<your-app>` to the folder that holds `browser/` and `server/`, and name the packages you expect to be gone. Read [`footprint.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/footprint.mjs) (about 170 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/SKILL.md), with the steps and the rules for an agent or for you:
 
 ```md
 ---
@@ -125,12 +125,16 @@ One script sits next to this file (Node 18 or newer, no dependencies). `<skill>`
 folder.
 
 - `node <skill>/footprint.mjs <dist> <pkg> [<pkg> ...]` prints one line per built file that holds
-  code from a package: `eager` or `lazy`, the bytes, the package and the file. A package with no
-  code anywhere prints `absent <pkg>`. `--json` prints everything as JSON. `--absent` asserts the
-  packages are gone: it exits 1 when any is found, so CI can keep them out.
-- `eager`: an entry file reaches it through static imports. `lazy`: only an `import()` reaches it.
-  Lazy code still ships: it sits on the server and in the browser folder, ready to load.
-- Exit 2: no `<dist>`, or no `.map` files under it, so there is nothing to measure.
+  code from a package: `eager`, `lazy` or `orphan`, the UTF-8 bytes, the package and the file. A
+  package with no code anywhere prints `absent <pkg>`. Built files without a map go to stderr as
+  `no map, not measured`. `--json` prints all three as JSON. `--absent` asserts the packages are
+  gone: it exits 1 when any is found, so CI can keep them out.
+- Entries are the built scripts the HTML files load, every `server.mjs`, and each
+  `--entry <file>` (relative to `<dist>`, repeatable). `eager`: an entry reaches the file through
+  static imports. `lazy`: only an `import()` reaches it. Lazy code still ships: it sits on the
+  server and in the browser folder, ready to load. `orphan`: no built file references it.
+- Exit 2: bad arguments (an unknown flag too), no `<dist>`, no entry, no `.map` files, or a map it
+  cannot read. Nothing was measured.
 
 Rules:
 
@@ -152,21 +156,24 @@ Rules:
 2. For each `lazy` line, find the `import()` that pulls it in and the flag that guards it.
 3. Put a `define` constant, set to `false` for this build, in front of that flag. Build and scan
    again.
-4. Repeat until every package prints `absent`.
+4. Repeat until every package prints `absent`. Read the `no map` lines: a chunk among them was
+   not measured. Angular's generated manifests have no map; a chunk without one means the build
+   did not write maps for it.
 5. Add `node <skill>/footprint.mjs dist/<app> <pkg> --absent` to CI after the build, so the
    package cannot come back unnoticed.
 
 ## Limits
 
 - It sees only bytes that the source maps attribute to `node_modules/<pkg>/`. Code from your own
-  files, or a package bundled in another package without maps, does not count.
+  files, a package bundled in another package without maps, and code whose map points outside
+  `node_modules` (some packages ship their own maps) do not count, or count only in part.
 - `eager` and `lazy` come from the import statements between built files. Angular's server loads
   `main.server.mjs` itself through `import()`, so on the server `lazy` can mean "loads on the first
   request".
-- An entry is any built file that no other built file imports. A file loaded only from HTML, or by
-  a worker, counts as an entry.
-- It cannot tell whether any code path still calls an `import()`: an orphan chunk, left by a
-  function that tree shaking removed, shows as `lazy` too.
+- A file loaded another way (a worker, a `<link>`, a server file not named `server.mjs`) shows as
+  `orphan` unless you pass it with `--entry`.
+- It reads files, it does not run them: an `import()` that is still in the code but never runs
+  shows as `lazy`. An import inside a string literal counts as a real one.
 - Bytes are raw, before compression.
 ```
 
