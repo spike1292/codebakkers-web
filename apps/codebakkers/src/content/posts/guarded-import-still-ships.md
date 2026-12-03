@@ -1,5 +1,5 @@
 ---
-title: "A false flag does not keep a package out of your Angular build"
+title: "An environment.ts flag does not remove a lazy chunk. Angular's define option does"
 description: "Why a runtime-guarded import() and an environment.ts flag still put a package in every Angular build, the one guard esbuild can remove, and a script that measures what a build emitted."
 pubDate: 2026-12-03
 type: deep-dive
@@ -73,25 +73,7 @@ Keep the runtime flag next to the define. The define answers "may this app ever 
 
 Angular already has tools for looking inside a build. `ng build --stats-json` writes esbuild metafiles for [esbuild's analyzer](https://esbuild.github.io/analyze/), and [source-map-explorer](https://github.com/danvk/source-map-explorer) maps the bytes of the files you pass to their sources. Both answer "what is in this file?". Neither answers "is this package anywhere in this build, browser and server, and does it load at start?" as a check that fails CI. Budgets in `angular.json` match bundle names, not packages.
 
-So we wrote a small script. It walks the build output, reads each source map, and counts the bytes that map to `node_modules/<pkg>/`. A source map stores, per line of built code, segments: the column where a stretch of code starts and the source file it came from. In the core below, `vlq` decodes one segment, `owner` maps each source file to a package name or `null`, and `lines` holds the built file's lines. Look at how each segment runs until the next one starts:
-
-```js
-map.mappings.split(";").forEach((line, i) => {
-  const segs = line ? line.split(",").map(vlq) : [];
-  let col = 0;
-  const starts = segs.map((s) => {
-    col += s[0];
-    if (s.length > 1) source += s[1];
-    return { col, pkg: s.length > 1 ? owner[source] : null };
-  });
-  starts.forEach((s, j) => {
-    const end = j + 1 < starts.length ? starts[j + 1].col : (lines[i] ?? "").length;
-    if (s.pkg) totals[s.pkg] = (totals[s.pkg] ?? 0) + (end - s.col);
-  });
-});
-```
-
-It also follows the import statements between the built files. An entry is a built file that no other built file imports. A file that an entry reaches through static imports is `eager`; a file only an `import()` reaches is `lazy`. On the fresh app with the runtime guard, it printed:
+So we wrote a small script. It reads the source map next to each built file and adds up the bytes that come from `node_modules/<pkg>/`. It also follows the imports between the built files: a file that an entry (a built file nothing else imports) reaches through static imports is `eager`, and a file only an `import()` reaches is `lazy`. On the fresh app with the runtime guard, it printed:
 
 ```text
 lazy     16159 B  @opentelemetry/api  browser/chunk-433N2C6Y.js
@@ -99,7 +81,12 @@ lazy     16159 B  @opentelemetry/api  server/chunk-HMNCGKVV.mjs
 lazy     16159 B  @opentelemetry/api  server/chunk-T2VOHMS2.mjs
 ```
 
-With the `define` guard it printed `absent @opentelemetry/api`. With `--absent` it exits 1 when it finds a package, so one line after the build in CI keeps the package from coming back.
+With the `define` guard it printed `absent @opentelemetry/api`. To keep it that way, `--absent` makes the script exit 1 when it finds a package, so one step after the build fails the pipeline when the package comes back:
+
+```bash
+# CI, after the build you deploy (hidden source maps on)
+node .claude/skills/bundle-footprint/footprint.mjs dist/my-app @opentelemetry/api --absent
+```
 
 ## Tradeoffs: one build per value, and source maps
 
@@ -117,8 +104,9 @@ The skill and the script are [on GitHub](https://github.com/spike1292/codebakker
 
 ```bash
 D=.claude/skills/bundle-footprint
+U=https://raw.githubusercontent.com/spike1292/codebakkers-web/main/apps/codebakkers/public/skills/bundle-footprint
 mkdir -p "$D"
-curl -fsSL "https://codebakkers.com/skills/bundle-footprint/{SKILL.md,footprint.mjs}" -o "$D/#1"
+curl -fsSL "$U/{SKILL.md,footprint.mjs}" -o "$D/#1"
 ng build --source-map
 node "$D/footprint.mjs" dist/<your-app> <package-you-expect-gone>
 ```
