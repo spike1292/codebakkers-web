@@ -146,8 +146,9 @@ The skill and both scripts are [on GitHub](https://github.com/spike1292/codebakk
 
 ```bash
 D=.claude/skills/angular-onpush-migration
+U=https://raw.githubusercontent.com/spike1292/codebakkers-web/main/apps/codebakkers/public/skills/angular-onpush-migration
 mkdir -p "$D"
-curl -fsSL "https://codebakkers.com/skills/angular-onpush-migration/{SKILL.md,scan.mjs,switch.mjs}" -o "$D/#1"
+curl -fsSL "$U/{SKILL.md,scan.mjs,switch.mjs}" -o "$D/#1"
 node "$D/scan.mjs"
 ```
 
