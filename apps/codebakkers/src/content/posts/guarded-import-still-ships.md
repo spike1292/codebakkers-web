@@ -111,7 +111,7 @@ ng build --source-map
 node "$D/footprint.mjs" dist/<your-app> <package-you-expect-gone>
 ```
 
-curl fills `#1` with each name from the braces. The script only reads files. Change `dist/<your-app>` to the folder that holds `browser/` and `server/`, and name the packages you expect to be gone. Read [`footprint.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/footprint.mjs) (about 170 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/SKILL.md), with the steps and the rules for an agent or for you:
+curl fills `#1` with each name from the braces. The script only reads files. Change `dist/<your-app>` to the folder that holds `browser/` and `server/`, and name the packages you expect to be gone. Read [`footprint.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/footprint.mjs) (about 190 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/bundle-footprint/SKILL.md), with the steps and the rules for an agent or for you:
 
 ```md
 ---
@@ -132,9 +132,12 @@ folder.
 - Entries are the built scripts the HTML files load, every `server.mjs`, and each
   `--entry <file>` (relative to `<dist>`, repeatable). `eager`: an entry reaches the file through
   static imports. `lazy`: only an `import()` reaches it. Lazy code still ships: it sits on the
-  server and in the browser folder, ready to load. `orphan`: no built file references it.
+  server and in the browser folder, ready to load. `orphan`: no entry reaches it. A script tag
+  matches a built file by name, so a CDN prefix or `?v=` does not matter; when no tag in an HTML
+  file matches, the script says so: pass `--entry`.
 - Exit 2: bad arguments (an unknown flag too), no `<dist>`, no entry, no `.map` files, or a map it
-  cannot read. Nothing was measured.
+  cannot read. With `--absent` also when a built file has no map, except Angular's generated
+  manifests and `assets-chunks/`: such a file could hide the package.
 
 Rules:
 
@@ -157,8 +160,7 @@ Rules:
 3. Put a `define` constant, set to `false` for this build, in front of that flag. Build and scan
    again.
 4. Repeat until every package prints `absent`. Read the `no map` lines: a chunk among them was
-   not measured. Angular's generated manifests have no map; a chunk without one means the build
-   did not write maps for it.
+   not measured, because the build did not write a map for it.
 5. Add `node <skill>/footprint.mjs dist/<app> <pkg> --absent` to CI after the build, so the
    package cannot come back unnoticed.
 

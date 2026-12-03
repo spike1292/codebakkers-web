@@ -13,9 +13,10 @@
 // the HTML files load, every `server.mjs`, and each --entry. A file an entry reaches through
 // static imports is "eager", one only an import() reaches is "lazy", one nothing reaches is
 // "orphan". Files without a map are listed on stderr: they are not measured.
-// Exit 2: bad arguments, no <dist>, no source maps, or a map the script cannot read.
+// Exit 2: bad arguments, no <dist>, no source maps, a map the script cannot read, or --absent with
+// a file that has no map (Angular's generated manifests and assets-chunks/ excepted).
 
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, relative, resolve, basename } from "node:path";
 
 const fail = (msg) => {
@@ -37,7 +38,8 @@ const [dist, ...pkgs] = rest;
 if (!dist || pkgs.length === 0) {
   fail("usage: node footprint.mjs <dist> <pkg> [<pkg> ...] [--entry <file>] [--json] [--absent]");
 }
-if (!existsSync(dist)) fail(`${dist} does not exist: build first`);
+if (!existsSync(dist) || !statSync(dist).isDirectory())
+  fail(`${dist} is not a folder: build first`);
 const root = resolve(dist);
 
 const walk = (dir) =>
@@ -114,11 +116,21 @@ for (const f of files) {
 }
 
 // Entries: built scripts the HTML loads, every server.mjs, and --entry.
+// A script tag matches a built file by name, so a CDN prefix, a base path or ?v= does not matter.
 const entries = new Set(entryArgs.map((e) => resolve(root, e)));
+const byName = new Map();
+for (const f of files) byName.set(basename(f), [...(byName.get(basename(f)) ?? []), f]);
 for (const html of all.filter((f) => f.endsWith(".html"))) {
-  for (const m of readFileSync(html, "utf8").matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
-    const file = resolve(dirname(html), m[1].replace(/^\//, ""));
-    if (fileSet.has(file)) entries.add(file); // skips CDN URLs and HTML that points at another folder
+  const srcs = [...readFileSync(html, "utf8").matchAll(/<script[^>]*\ssrc=["']?([^"'\s>]+)/g)];
+  const found = srcs.flatMap((m) => {
+    const hits = byName.get(basename(m[1].split(/[?#]/)[0])) ?? [];
+    return hits.filter((f) => dirname(f) === dirname(html)).length
+      ? hits.filter((f) => dirname(f) === dirname(html))
+      : hits;
+  });
+  found.forEach((f) => entries.add(f));
+  if (srcs.length && !found.length) {
+    console.error(`${relative(root, html)}: no <script src> is a built file; pass --entry`);
   }
 }
 files.filter((f) => basename(f) === "server.mjs").forEach((f) => entries.add(f));
@@ -158,10 +170,15 @@ for (const f of files) {
     fail(`cannot read ${relative(root, f)}.map: ${e.message}`);
   }
   for (const [pkg, bytes] of Object.entries(totals)) {
-    rows.push({ file: relative(root, f), pkg, bytes, load: load.get(f) ?? "orphan" });
+    if (bytes > 0)
+      rows.push({ file: relative(root, f), pkg, bytes, load: load.get(f) ?? "orphan" });
   }
 }
 if (noMap.length === files.length) fail(`no .map files in ${dist}: build with source maps first`);
+// Angular writes its manifests and prerendered pages as .mjs without maps; any other file without
+// a map could hide a package, so --absent cannot pass while one exists.
+const generated = (f) => /(^|\/)(angular-app(-engine)?-manifest\.mjs|assets-chunks\/)/.test(f);
+const unmeasured = noMap.filter((n) => !generated(n.file));
 const absent = pkgs.filter((p) => !rows.some((r) => r.pkg === p));
 
 if (flags.has("--json")) console.log(JSON.stringify({ found: rows, absent, noMap }, null, 2));
@@ -170,5 +187,10 @@ else {
     console.log(`${r.load.padEnd(6)} ${String(r.bytes).padStart(8)} B  ${r.pkg}  ${r.file}`);
   for (const p of absent) console.log(`absent ${p}`);
   for (const n of noMap) console.error(`no map, not measured: ${n.file} (${n.bytes} B)`);
+}
+if (flags.has("--absent") && unmeasured.length > 0) {
+  fail(
+    `--absent: ${unmeasured.length} built file(s) without a map, so the answer would be a guess`,
+  );
 }
 process.exit(flags.has("--absent") && rows.length > 0 ? 1 : 0);
