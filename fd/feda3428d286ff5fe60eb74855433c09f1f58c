@@ -1,0 +1,25 @@
+apps/codebakkers/package.json
+  s_1ef7d9ac276da2::t_0507b0fcb03cf7 24-25,28
+apps/codebakkers/src/layouts/PostLayout.astro
+  s_1ef7d9ac276da2::t_f0e7ccb311cbc8 76-81
+apps/codebakkers/src/pages/og/[...slug].png.ts
+  s_1ef7d9ac276da2::t_2de5700676f5a4 1-111
+pnpm-lock.yaml
+  s_1ef7d9ac276da2::t_2f200a7100c3bc 84-89,96-98,1137-1142,1766-1770,2104-2107,2159-2161,2338-2348,2352-2354,2459-2462,2708-2710,2846-2848,2893-2896,3199-3201,3713-3715,3720-3722,3821-3823,4052-4055,4183-4185,4357-4359,5698-5701,6188-6192,6741-6742,6803-6804,6976-6981,6990-6995,7083-7084,7462-7463,7615-7616,7751-7752,7983-7987,8787-8788,8793-8797,8889-8890,9225-9238,9428-9429,9601-9605
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fdfeda3428d286ff5fe60eb74855433c09f1f58c",
+  "prompts": {},
+  "sessions": {
+    "s_1ef7d9ac276da2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7b5d97a8-1ab8-4d01-9cb3-51ec0a6245de",
+        "model": "unknown"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
