@@ -1,0 +1,19 @@
+apps/codebakkers/src/layouts/PostLayout.astro
+  s_1ef7d9ac276da2::t_952cceebe4629e 218-223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "534aa2d04276b271e49fc493d4a02737ecb3c82a",
+  "prompts": {},
+  "sessions": {
+    "s_1ef7d9ac276da2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7b5d97a8-1ab8-4d01-9cb3-51ec0a6245de",
+        "model": "unknown"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
