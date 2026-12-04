@@ -1,0 +1,19 @@
+packages/ui/src/components/BaseHead.astro
+  s_1ef7d9ac276da2::t_1d19f15ee1c35b 39-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "40087c35493e0c17e2f14bd558a022cc0f4a3d18",
+  "prompts": {},
+  "sessions": {
+    "s_1ef7d9ac276da2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7b5d97a8-1ab8-4d01-9cb3-51ec0a6245de",
+        "model": "unknown"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
