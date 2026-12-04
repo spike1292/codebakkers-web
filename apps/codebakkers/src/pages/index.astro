@@ -896,7 +896,7 @@ const person = {
         {
           posts.map((post) => (
             <li>
-              <a class="tile rowtile" href={`/blog/${post.id}/`}>
+              <a class="tile tile-ink rowtile" href={`/blog/${post.id}/`}>
                 <span class="label">
                   {post.data.type === "deep-dive" ? "Deep dive" : "Field report"} ·{" "}
                   <time datetime={iso(post.data.pubDate)}>{fmt(post.data.pubDate)}</time>
@@ -1331,6 +1331,19 @@ const person = {
     border-color: var(--color-text);
     color: var(--color-bg);
   }
+  #notes {
+    --color-text: var(--cb-paper);
+    --color-bg: var(--cb-ink);
+    --color-muted: #a9b3ad;
+    --tile-accent: var(--cb-mint);
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+    border-radius: var(--radius-tile);
+    background: var(--cb-pine);
+    color: var(--cb-paper);
+  }
+  #notes .head {
+    padding-top: 0;
+  }
   .rows {
     grid-column: 1 / -1;
     display: grid;
@@ -1339,13 +1352,26 @@ const person = {
     padding: 0;
     list-style: none;
   }
+  .rows li:nth-child(4n + 1) {
+    --strip: var(--cb-sky);
+  }
+  .rows li:nth-child(4n + 2) {
+    --strip: var(--cb-mint);
+  }
+  .rows li:nth-child(4n + 3) {
+    --strip: var(--cb-blush);
+  }
+  .rows li:nth-child(4n) {
+    --strip: var(--cb-yellow);
+  }
   .rowtile {
     display: grid;
     grid-template-columns: 16rem 1fr auto;
     align-items: center;
     gap: 0.4rem 1.5rem;
-    padding: 1.15rem 1.75rem;
+    padding: 1.15rem 1.75rem 1.15rem calc(1.75rem + 12px);
     border-radius: 22px;
+    box-shadow: inset 12px 0 0 var(--strip);
     text-decoration: none;
   }
   .rowtile .label {
@@ -1522,7 +1548,8 @@ const person = {
       border-radius: 16px;
     }
     .rowtile {
-      padding: 1rem 1.1rem;
+      padding: 1rem 1.1rem 1rem calc(1.1rem + 10px);
+      box-shadow: inset 10px 0 0 var(--strip);
     }
     .cta {
       min-height: 0;
