@@ -1,0 +1,19 @@
+apps/codebakkers/src/pages/og/[...slug].png.ts
+  s_1ef7d9ac276da2::t_4db2b5a2733136 86-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b0a553b97d52af08734bec42c713b9a1716b4c82",
+  "prompts": {},
+  "sessions": {
+    "s_1ef7d9ac276da2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7b5d97a8-1ab8-4d01-9cb3-51ec0a6245de",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
