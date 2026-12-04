@@ -73,7 +73,12 @@ const breadcrumb = {
 import { tagHref } from "../tags";
 ---
 
-<BaseLayout title={`${title} · CodeBakkers`} description={description} type="article">
+<BaseLayout
+  title={`${title} · CodeBakkers`}
+  description={description}
+  type="article"
+  image={`/og/${slug}.png`}
+>
   <Container>
     <article>
       <header class={`tile ${type === "deep-dive" ? "tile-pine" : "tile-ink"} post-head`}>
