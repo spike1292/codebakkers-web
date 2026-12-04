@@ -215,6 +215,12 @@ import { tagHref } from "../tags";
   .post-head .chip a:hover {
     text-decoration: underline;
   }
+  .page-body {
+    --measure: 54rem;
+  }
+  .page-body :global(.prose) {
+    font-size: clamp(1.06rem, 1rem + 0.3vw, 1.22rem);
+  }
   .toc {
     margin-bottom: var(--space-8);
     padding: 1.1rem 1.4rem;
