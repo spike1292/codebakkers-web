@@ -83,7 +83,11 @@ export const GET: APIRoute = async ({ props }) => {
             el({ ...mono, fontSize: 15 }, "Henk Bakker · Frontend Platform Lead"),
           ]),
           el(
-            { fontSize: title.length > 60 ? 60 : 72, lineHeight: 1.02, letterSpacing: -2.5 },
+            {
+              fontSize: title.length > 90 ? 50 : title.length > 60 ? 60 : 72,
+              lineHeight: 1.02,
+              letterSpacing: -2.5,
+            },
             title,
           ),
           el({ display: "flex", alignItems: "center", gap: 12 }, [
