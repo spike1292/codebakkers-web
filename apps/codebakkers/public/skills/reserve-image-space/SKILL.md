@@ -17,8 +17,10 @@ folder. It reads HTML and changes nothing.
   (repeatable), for a target that a script scrolls to.
 - `--params <w>,<h>` names the query params that hold the size (repeatable). The default is
   `w,h` and `width,height`. Never use maximums such as `mw,mh`: they give no ratio.
-- `--json` prints everything as JSON. `--strict` exits 1 when any image reserves no space.
-- Exit 2: bad arguments, a file it cannot read, or a URL that does not answer 200.
+- `--json` prints everything as JSON, a failed input as `{ input, error }`. `--strict` exits 1 when
+  any image reserves no space.
+- An input that starts with `http://` or `https://` is fetched; anything else is a file path.
+- Exit 2: bad arguments, a file it cannot read, or a URL that does not answer 200 within 30 s.
 
 Rules:
 
@@ -30,7 +32,7 @@ Rules:
   positive integers.
 - A ratio times a 0 px width is still 0. Make sure the image's wrapper has a width before the
   image loads (`width: 100%` on a shrink-to-fit `<picture>` or flex item).
-- Keep `loading="lazy"` below the fold. Turning it off hides the bug and gives the speed back.
+- Keep `loading="lazy"` below the fold. Turning it off hides the bug and gives up the speed gain.
 - A URL size is a safe ratio only when it is the stored image size or the CDN crops to exactly
   that box. A "fit inside" transform can return another ratio: check one image by eye.
 
@@ -42,13 +44,13 @@ Rules:
    one component or pipe the images share.
 3. For each `no size in URL` image, find the size elsewhere (the CMS asset fields, a fixed ratio
    box in CSS) or leave it to a scroll retry.
-4. Build, scan again, and tap the link at phone size: the first tap should land where a fresh load
-   of `<url>#id` lands.
+4. Build, scan again, and tap the link at phone size: the first tap should land where a second tap
+   lands.
 5. Add `node <skill>/scan.mjs <url> --strict` to CI once the page is clean.
 
 ## Limits
 
-- It reads HTML with patterns, not a full parser, and runs no JavaScript and no CSS. A class that
+- It reads HTML with a small tokenizer, not a full parser, and runs no JavaScript and no CSS. A class that
   sets `aspect-ratio`, a fixed height, or a 0 px wide wrapper is invisible to it: an image it calls
   sized can still collapse, and one it calls unsized can be fine.
 - Images inside rich text that the client renders, lazy components, `<template>` and

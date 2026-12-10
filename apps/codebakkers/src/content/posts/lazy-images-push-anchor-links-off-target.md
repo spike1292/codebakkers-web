@@ -10,7 +10,7 @@ A link that jumps to a section further down the same page is a common call to ac
 
 ## The first tap lands short, the second one works
 
-We saw this on the platform my team looks after. A call-to-action link scrolled to a section near the bottom of a long content page. On a phone, the first tap stopped well above it. A second tap, or a fresh load of the page with the `#id` in the URL, landed right, so the bug looked flaky.
+We saw this on the platform my team looks after. A call-to-action link scrolled smoothly to a section near the bottom of a long content page. On a phone, the first tap stopped well above it. A second tap, or a fresh load of the page with the `#id` in the URL, landed right, so the bug looked flaky.
 
 It came from a performance change some weeks earlier. That change added `loading="lazy"` to the pictures in a text-and-image content block, so the browser fetches them only when the user scrolls near them. That is the right default below the fold, but those images had no `width` and no `height`.
 
@@ -22,7 +22,7 @@ An image that has not loaded has a width and height of 0, [MDN notes](https://de
 
 ## Why the standard tools do not fix it
 
-Turning lazy loading off makes the bug go away and gives the speed back. We did not want that trade.
+Turning lazy loading off makes the bug go away and gives up the speed gain. We did not want that trade.
 
 `NgOptimizedImage`, Angular's image directive, [requires](https://angular.dev/guide/image-optimization) `width` and `height`, or `fill`, and throws error NG02954 in development when both are missing. It does not know the numbers: its image loaders build URLs, and nothing in it reads a size from one. So it asks our question again: where do the width and height come from? `fill` mode needs a parent with a size, which moves the question up one element.
 
@@ -54,7 +54,7 @@ export function sizeFromUrl(src: string): { width: number; height: number } | nu
 }
 ```
 
-Put it in the one place every CMS image already passes through, such as a shared image component. We exported it from there for a second image component, so there is one parser, not two. Images that already sit in a box with a fixed ratio keep their own CSS. In a component, `[attr.width]` leaves the attribute out when the value is `null`:
+Call it from the one place every CMS image already passes through, such as a shared image component. A second image component imports the same helper, so both read URLs the same way. Images that already sit in a box with a fixed ratio keep their own CSS. In a component, `[attr.width]` leaves the attribute out when the value is `null` or `undefined`:
 
 ```ts
 // cms-image.ts: the template and styles; the class holds
@@ -86,14 +86,14 @@ We keep both. The size from the URL stops most shifts before they happen, so the
 To find the images, we wrote a script that reads the server-rendered HTML. It lists each image without a reserved size, says whether its URL holds one, and counts the unsized images above each in-page link target. On the fresh app, before the fix:
 
 ```text
-lazy   unsized  from URL 1200x600       https://cms.example.com/media/hero.jpg?w=1200&h=600
+lazy   unsized  from URL 1200x600       https://cms.example.com/media/teaser.jpg?w=1200&h=600
 lazy   unsized  from URL 800x533        https://cms.example.com/media/team.jpg?w=800&h=533
 lazy   unsized  no size in URL          https://cms.example.com/media/logo.svg
 #contact  3 unsized above (2 from URL)
 3 images, 3 unsized, 2 sizable from URL
 ```
 
-After the fix, only the SVG logo is left. The scan reads HTML and no CSS, so it cannot see the wrapper with no width. The real check is a tap: load the page at phone size, tap the link, and compare where the target lands with a fresh load of the URL with `#id` at the end. Judge layout shift against a build without the fix, not as one absolute number.
+After the fix, only the SVG logo is left. The scan reads HTML and no CSS, so it cannot see the wrapper with no width. The real check is a tap: load the page at phone size, tap the link once, and check that the target lands where a second tap puts it.
 
 ## Tradeoffs
 
@@ -105,7 +105,7 @@ In our view the lesson is in the order of the changes. Adding `loading="lazy"` t
 
 ## Your next step: scan one page
 
-The skill and the script are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/reserve-image-space). Put them in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. If you run the script yourself, any folder works:
+The skill and the script are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/reserve-image-space). Put them in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. If you run the script yourself (Node 18 or newer), any folder works:
 
 ```bash
 D=.claude/skills/reserve-image-space
@@ -115,7 +115,7 @@ curl -fsSL "$U/{SKILL.md,scan.mjs}" -o "$D/#1"
 node "$D/scan.mjs" https://<your-site>/<page-with-the-link>
 ```
 
-curl fills `#1` with each name from the braces. The script only reads. Change the URL to a page of yours with an in-page link, or point it at a prerendered `index.html` in your build output. If your image service names the size params differently, pass them with `--params`. Read [`scan.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/scan.mjs) (about 170 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/SKILL.md), with the steps and the rules for an agent or for you:
+curl fills `#1` with each name from the braces. The script only reads. Change the URL to a page of yours with an in-page link, or point it at a prerendered `index.html` in your build output. If your image service names the size params differently, pass them with `--params`. Read [`scan.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/scan.mjs) (about 250 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/SKILL.md), with the steps and the rules for an agent or for you:
 
 ```md
 ---
@@ -137,8 +137,10 @@ folder. It reads HTML and changes nothing.
   (repeatable), for a target that a script scrolls to.
 - `--params <w>,<h>` names the query params that hold the size (repeatable). The default is
   `w,h` and `width,height`. Never use maximums such as `mw,mh`: they give no ratio.
-- `--json` prints everything as JSON. `--strict` exits 1 when any image reserves no space.
-- Exit 2: bad arguments, a file it cannot read, or a URL that does not answer 200.
+- `--json` prints everything as JSON, a failed input as `{ input, error }`. `--strict` exits 1 when
+  any image reserves no space.
+- An input that starts with `http://` or `https://` is fetched; anything else is a file path.
+- Exit 2: bad arguments, a file it cannot read, or a URL that does not answer 200 within 30 s.
 
 Rules:
 
@@ -150,7 +152,7 @@ Rules:
   positive integers.
 - A ratio times a 0 px width is still 0. Make sure the image's wrapper has a width before the
   image loads (`width: 100%` on a shrink-to-fit `<picture>` or flex item).
-- Keep `loading="lazy"` below the fold. Turning it off hides the bug and gives the speed back.
+- Keep `loading="lazy"` below the fold. Turning it off hides the bug and gives up the speed gain.
 - A URL size is a safe ratio only when it is the stored image size or the CDN crops to exactly
   that box. A "fit inside" transform can return another ratio: check one image by eye.
 
@@ -162,13 +164,13 @@ Rules:
    one component or pipe the images share.
 3. For each `no size in URL` image, find the size elsewhere (the CMS asset fields, a fixed ratio
    box in CSS) or leave it to a scroll retry.
-4. Build, scan again, and tap the link at phone size: the first tap should land where a fresh load
-   of `<url>#id` lands.
+4. Build, scan again, and tap the link at phone size: the first tap should land where a second tap
+   lands.
 5. Add `node <skill>/scan.mjs <url> --strict` to CI once the page is clean.
 
 ## Limits
 
-- It reads HTML with patterns, not a full parser, and runs no JavaScript and no CSS. A class that
+- It reads HTML with a small tokenizer, not a full parser, and runs no JavaScript and no CSS. A class that
   sets `aspect-ratio`, a fixed height, or a 0 px wide wrapper is invisible to it: an image it calls
   sized can still collapse, and one it calls unsized can be fine.
 - Images inside rich text that the client renders, lazy components, `<template>` and
