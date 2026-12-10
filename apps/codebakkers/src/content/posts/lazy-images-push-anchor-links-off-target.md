@@ -1,5 +1,5 @@
 ---
-title: "Lazy images push in-page links off target on phones. Reserve their space from the image URL"
+title: "Why lazy images without width and height break in-page links on phones"
 description: "Why the first tap on an in-page link lands short when lazy images above the target have no size, why NgOptimizedImage and scroll anchoring do not fix it, and a script that finds the images to size."
 pubDate: 2026-12-14
 type: deep-dive
