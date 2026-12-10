@@ -82,6 +82,7 @@ const SPACE = /[\s/]/;
 function* tags(html) {
   let i = 0;
   let inTemplate = 0;
+  let inForeign = 0; // inside <svg> or <math>, where <title/> and <style/> close themselves
   const n = html.length;
   while (i < n) {
     const lt = html.indexOf("<", i);
@@ -132,11 +133,14 @@ function* tags(html) {
       if (!(key in attrs)) attrs[key] = decode(value);
       j = k;
     }
+    const selfClosing = html[j - 1] === "/";
     i = j + 1;
+    if ((name === "svg" || name === "math") && !(selfClosing && !end))
+      inForeign = Math.max(0, inForeign + (end ? -1 : 1));
     if (name === "template") inTemplate = Math.max(0, inTemplate + (end ? -1 : 1));
     if (end) continue;
     if (!inTemplate) yield { name, attrs };
-    if (RAW.has(name)) {
+    if (RAW.has(name) && !inForeign) {
       const close = new RegExp(`</${name}[\\s/>]`, "gi");
       close.lastIndex = i;
       const hit = close.exec(html);
@@ -150,14 +154,14 @@ const positive = (v) => v !== undefined && /^\s*\d+(\.\d+)?\s*$/.test(v) && Numb
 function reserves(a) {
   if (positive(a.width) && positive(a.height)) return true;
   const style = (a.style || "").toLowerCase();
-  if (/(^|;)\s*aspect-ratio\s*:\s*(?!auto\s*(;|$))[^;\s]/.test(style)) return true;
+  if (/(^|;)\s*aspect-ratio\s*:\s*(?!auto\s*(!important\s*)?(;|$))[^;\s]/.test(style)) return true;
   return (
     /(^|;)\s*width\s*:\s*[^;\s]/.test(style) && /(^|;)\s*height\s*:\s*(?!auto\b)[^;\s]/.test(style)
   );
 }
 
 function sizeFromUrl(src, base) {
-  if (!src.trim()) return null;
+  if (!src.trim() || src.trim().startsWith("#")) return null;
   let url;
   try {
     url = new URL(src, base);
