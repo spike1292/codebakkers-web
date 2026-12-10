@@ -6,7 +6,7 @@ type: deep-dive
 tags: ["angular", "layout-shift", "lazy-loading", "web-performance"]
 ---
 
-A link that jumps to a section further down the same page is a common call to action: "Compare plans", "Contact us". On a phone, the first tap on such a link can land on the wrong section, while the second tap lands right. The cause is lazy-loaded images above the target that have no size yet. This post explains why the scroll misses, why `NgOptimizedImage` and CSS scroll anchoring do not fix it, and how we gave every image its size from the image URL. At the end you get a script that lists the images to fix.
+A link that jumps to a section further down the same page is a common call to action: "Compare plans", "Contact us". On a phone, the first tap on such a link can stop short of the section, while the second tap lands right. The cause is lazy-loaded images above the target that have no size yet. This post explains why the scroll misses, why `NgOptimizedImage` and CSS scroll anchoring do not fix it, and how we gave the images their size from the image URL. At the end you get a script that lists the images to fix.
 
 ## The first tap lands short, the second one works
 
@@ -105,7 +105,7 @@ In our view the lesson is in the order of the changes. Adding `loading="lazy"` t
 
 ## Your next step: scan one page
 
-The skill and the script are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/reserve-image-space). Put them in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. If you run the script yourself (Node 18 or newer), any folder works:
+The skill and the script are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/reserve-image-space). Put them in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. If you run the script yourself (Node 18 or newer), any folder works. Read [`scan.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/scan.mjs) (about 250 lines) before you run it:
 
 ```bash
 D=.claude/skills/reserve-image-space
@@ -115,7 +115,7 @@ curl -fsSL "$U/{SKILL.md,scan.mjs}" -o "$D/#1"
 node "$D/scan.mjs" https://<your-site>/<page-with-the-link>
 ```
 
-curl fills `#1` with each name from the braces. The script only reads. Change the URL to a page of yours with an in-page link, or point it at a prerendered `index.html` in your build output. If your image service names the size params differently, pass them with `--params`. Read [`scan.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/scan.mjs) (about 250 lines) before you run it. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/SKILL.md), with the steps and the rules for an agent or for you:
+curl fills `#1` with each name from the braces. The script only reads. Change the URL to a page of yours with an in-page link, or point it at a prerendered `index.html` in your build output. If your image service names the size params differently, pass them with `--params`. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/reserve-image-space/SKILL.md), with the steps and the rules for an agent or for you:
 
 ```md
 ---
