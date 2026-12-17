@@ -57,8 +57,11 @@ const blogPosting = {
   description,
   datePublished: iso(pubDate),
   dateModified: iso(updatedDate ?? pubDate),
-  author: { "@type": "Person", name: author, url: SITE.url },
-  publisher: { "@type": "Person", name: SITE.author, url: SITE.url },
+  author:
+    author === SITE.author ? { "@id": `${SITE.url}/#person` } : { "@type": "Person", name: author },
+  publisher: { "@id": `${SITE.url}/#organization` },
+  image: `${SITE.url}/og/${slug}.png`,
+  url: canonical,
   mainEntityOfPage: canonical,
   keywords: tags.join(", "),
 };

@@ -4,7 +4,57 @@ import BaseHead from "@codebakkers/ui/components/BaseHead.astro";
 import Header from "@codebakkers/ui/components/Header.astro";
 import Footer from "@codebakkers/ui/components/Footer.astro";
 import Analytics from "@codebakkers/ui/components/Analytics.astro";
+import JsonLd from "@codebakkers/ui/components/JsonLd.astro";
 import { SITE } from "../consts";
+
+const id = (name: string) => `${SITE.url}/#${name}`;
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": id("person"),
+      name: SITE.author,
+      url: SITE.url,
+      jobTitle: "Frontend Platform Lead",
+      description: "Large-scale migrations without a stop in delivery.",
+      sameAs: [SITE.github, SITE.linkedin],
+      worksFor: { "@type": "Organization", name: "Codecask", url: "https://www.codecask.cc" },
+      knowsAbout: [
+        "Frontend platform engineering",
+        "Large-scale migrations",
+        "Monorepos",
+        "Nx",
+        "Angular",
+        "TypeScript",
+        "CI/CD",
+        "AWS CloudFront",
+        "AWS CDK",
+      ],
+    },
+    {
+      "@type": "Organization",
+      "@id": id("organization"),
+      name: "CodeBakkers",
+      alternateName: "CodeBakkers B.V.",
+      url: SITE.url,
+      email: SITE.email,
+      founder: { "@id": id("person") },
+      address: { "@type": "PostalAddress", addressLocality: "Uithuizen", addressCountry: "NL" },
+      identifier: [
+        { "@type": "PropertyValue", name: "KVK", value: "90011139" },
+        { "@type": "PropertyValue", name: "BTW", value: "NL865181470B01" },
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": id("website"),
+      name: SITE.title,
+      url: SITE.url,
+      publisher: { "@id": id("organization") },
+    },
+  ],
+};
 
 interface Props {
   title: string;
@@ -28,6 +78,7 @@ const { title, description = SITE.description, type = "website", canonical, imag
       image={image}
       rss={true}
     />
+    <JsonLd schema={graph} />
     <Analytics />
   </head>
   <body>
