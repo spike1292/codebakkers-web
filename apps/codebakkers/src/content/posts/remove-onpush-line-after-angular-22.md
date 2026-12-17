@@ -1,6 +1,6 @@
 ---
 title: "Removing the OnPush line after Angular 22"
-description: "Angular 22 made OnPush the default, so the explicit line in your components now repeats it. Why eslint --fix breaks files when it removes the line, and a script that removes it safely and lists what would bring it back."
+description: "Why the explicit OnPush line only repeats the default after Angular 22, why eslint --fix breaks files when it removes the line, and a script that removes it safely and lists what would bring it back."
 pubDate: 2026-12-17
 type: deep-dive
 tags: ["angular", "change-detection", "eslint", "codemod"]
