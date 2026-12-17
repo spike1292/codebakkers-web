@@ -1,0 +1,19 @@
+apps/codebakkers/src/layouts/BaseLayout.astro
+  s_0092223fc244d5::t_8cc8485d30dcf2 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "96bec5d38e62d059e30440235768aa48ebd2c5c3",
+  "prompts": {},
+  "sessions": {
+    "s_0092223fc244d5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "596e294a-b34a-4afd-9c1a-ac55b591eb2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
