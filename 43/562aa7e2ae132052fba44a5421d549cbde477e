@@ -1,0 +1,39 @@
+.github/workflows/ci.yml
+  s_ff64fe10cc21ff::t_37c744d47f1527 13,22
+.github/workflows/deploy.yml
+  s_ff64fe10cc21ff::t_389fc184a036a5 34
+apps/codebakkers/astro.config.mjs
+  s_ff64fe10cc21ff::t_41c7a2ac88624e 4-28,33-48
+apps/codebakkers/package.json
+  s_ff64fe10cc21ff::t_bd4d9c5ddb81d1 11,20
+apps/codebakkers/public/_headers
+  s_ff64fe10cc21ff::t_c402b35315ef92 1-5
+apps/codebakkers/public/robots.txt
+  s_ff64fe10cc21ff::t_503112314b926e 1-10,12
+apps/codebakkers/scripts/check-seo.mjs
+  s_ff64fe10cc21ff::t_8acb9c5c3069df 1-87
+apps/codebakkers/src/layouts/BaseLayout.astro
+  s_ff64fe10cc21ff::t_fd3d512fe8ea88 7,10-58,81
+apps/codebakkers/src/layouts/PostLayout.astro
+  s_ff64fe10cc21ff::t_3f20d26d6589da 60-63
+packages/ui/src/components/BaseHead.astro
+  s_ff64fe10cc21ff::t_e6d9272c2bfb2f 25-27,36
+pnpm-lock.yaml
+  s_ff64fe10cc21ff::t_2067c93438317b 74-76,1425-1427,2065-2070,2139-2142,2368-2371,2387-2390,2459-2462,2466-2469,2474-2477,2481-2484,2530-2537,3630-3632,3651-3654,3851-3854,4361-4364,6000-6001,6590-6597,6837-6838,7065-7072,7091-7092,7143-7148,7151-7152,7157-7160,7167-7172,7209-7212,7569-7572,8738-8742,8760-8763,8990-8991,9634-9635,9669-9672
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43562aa7e2ae132052fba44a5421d549cbde477e",
+  "prompts": {},
+  "sessions": {
+    "s_ff64fe10cc21ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0b26d072-9578-4cbf-950f-3e5d1349f19a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
