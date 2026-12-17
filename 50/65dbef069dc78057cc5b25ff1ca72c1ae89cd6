@@ -1,0 +1,27 @@
+apps/codebakkers/src/layouts/BaseLayout.astro
+  s_43257cabfd91ae::t_a6bc368d9c482c 17,22
+.github/workflows/ci.yml
+  s_43257cabfd91ae::t_1e3e778bb4d648 30
+apps/codebakkers/src/layouts/PostLayout.astro
+  s_43257cabfd91ae::t_6df72a5eaaf9c2 60-61
+apps/codebakkers/astro.config.mjs
+  s_43257cabfd91ae::t_969e92d7ec179a 10,13-22,24-25,27-28,30-32
+apps/codebakkers/scripts/check-seo.mjs
+  s_43257cabfd91ae::t_0dfb1275cd5994 2,4,8-9,29-41,55-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5065dbef069dc78057cc5b25ff1ca72c1ae89cd6",
+  "prompts": {},
+  "sessions": {
+    "s_43257cabfd91ae": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a284f2-5dc5-7d51-8abf-283cd9882495",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
