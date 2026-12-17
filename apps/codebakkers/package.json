@@ -8,6 +8,7 @@
     "build": "astro build && pagefind --site dist && pnpm run sync:search",
     "preview": "astro preview",
     "check": "astro check",
+    "check:seo": "node scripts/check-seo.mjs",
     "sync:search": "rm -rf public/pagefind && cp -r dist/pagefind public/pagefind"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "@codebakkers/ui": "workspace:*",
     "astro": "^7.1.6",
+    "astro-llms-md": "^3.0.4",
     "reading-time": "^1.5.0",
     "sharp": "^0.34.0"
   },

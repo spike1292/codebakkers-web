@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "@codebakkers/ui/components/Container.astro";
-import JsonLd from "@codebakkers/ui/components/JsonLd.astro";
 import { Picture } from "astro:assets";
 import { getCollection } from "astro:content";
 import portrait from "../assets/henk.jpeg";
@@ -57,28 +56,6 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft))
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" }).toUpperCase();
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-
-const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Henk Bakker",
-  url: SITE.url,
-  jobTitle: "Frontend Platform Lead",
-  description: "Large-scale migrations without a stop in delivery.",
-  sameAs: [SITE.github, SITE.linkedin],
-  worksFor: { "@type": "Organization", name: "Codecask", url: "https://www.codecask.cc" },
-  knowsAbout: [
-    "Frontend platform engineering",
-    "Large-scale migrations",
-    "Monorepos",
-    "Nx",
-    "Angular",
-    "TypeScript",
-    "CI/CD",
-    "AWS CloudFront",
-    "AWS CDK",
-  ],
-};
 ---
 
 <BaseLayout
@@ -954,7 +931,6 @@ const person = {
       </div>
     </section>
   </Container>
-  <JsonLd schema={person} />
 </BaseLayout>
 
 <style>

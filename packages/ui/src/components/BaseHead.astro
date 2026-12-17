@@ -22,6 +22,9 @@ const {
 } = Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
 const imageUrl = image.startsWith("http") ? image : new URL(image, Astro.site).toString();
+// astro-llms-md writes /<path>.md next to each page (/index.md for the home page); none for these.
+const path = Astro.url.pathname.replace(/\/$/, "");
+const markdown = ["/search", "/404"].includes(path) ? null : `${path || "/index"}.md`;
 ---
 
 <meta charset="utf-8" />
@@ -30,6 +33,7 @@ const imageUrl = image.startsWith("http") ? image : new URL(image, Astro.site).t
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 <link rel="canonical" href={url} />
+{markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
 <meta property="og:title" content={title} />
 <meta property="og:type" content={type} />
 <meta property="og:url" content={url} />
