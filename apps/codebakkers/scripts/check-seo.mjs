@@ -1,12 +1,12 @@
 import process from "node:process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { URL } from "node:url";
 
 const DIST = "dist";
 const SITE = "https://codebakkers.com";
-const pages = readdirSync(DIST, { recursive: true }).filter(
-  (f) => f.endsWith(".html") && !f.startsWith("404"),
-);
+const files = readdirSync(DIST, { recursive: true });
+const pages = files.filter((f) => f.endsWith(".html") && !f.startsWith("404"));
 const errors = [];
 const warnings = [];
 const titles = new Map();
@@ -26,6 +26,19 @@ const required = {
   BlogPosting: ["headline", "datePublished", "author", "publisher", "image", "url"],
 };
 
+const sitemapDates = new Map(
+  files
+    .filter((file) => /^sitemap-\d+\.xml$/.test(file))
+    .flatMap((file) =>
+      Array.from(
+        readFileSync(join(DIST, file), "utf8").matchAll(
+          /<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g,
+        ),
+        ([, url, date]) => [url, date],
+      ),
+    ),
+);
+
 for (const page of pages) {
   const html = readFileSync(join(DIST, page), "utf8");
   if (/http-equiv="refresh"/.test(html)) continue;
@@ -39,6 +52,18 @@ for (const page of pages) {
     warnings.push(`${page}: description is ${description.length} chars (max 160)`);
   if (!/<link rel="canonical"/.test(html)) errors.push(`${page}: no canonical link`);
   if (!meta(html, "property", "og:image")) errors.push(`${page}: no og:image`);
+  if (page !== "search/index.html") {
+    const markdown = html.match(
+      /<link rel="alternate" type="text\/markdown" href="(\/[^"]+\.md)"/,
+    )?.[1];
+    if (!markdown || !existsSync(join(DIST, markdown))) {
+      errors.push(`${page}: missing Markdown alternate or target`);
+    }
+    const route = page.replace(/index\.html$/, "");
+    if (!Number.isFinite(Date.parse(sitemapDates.get(new URL(route, SITE).href)))) {
+      errors.push(`${page}: missing or invalid sitemap lastmod`);
+    }
+  }
   titles.set(title, [...(titles.get(title) ?? []), page]);
 
   const defined = new Set();

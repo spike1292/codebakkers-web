@@ -57,7 +57,8 @@ const blogPosting = {
   description,
   datePublished: iso(pubDate),
   dateModified: iso(updatedDate ?? pubDate),
-  author: { "@id": `${SITE.url}/#person` },
+  author:
+    author === SITE.author ? { "@id": `${SITE.url}/#person` } : { "@type": "Person", name: author },
   publisher: { "@id": `${SITE.url}/#organization` },
   image: `${SITE.url}/og/${slug}.png`,
   url: canonical,

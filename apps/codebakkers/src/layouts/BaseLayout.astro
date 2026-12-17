@@ -14,12 +14,12 @@ const graph = {
     {
       "@type": "Person",
       "@id": id("person"),
-      name: "Henk Bakker",
+      name: SITE.author,
       url: SITE.url,
       jobTitle: "Frontend Platform Lead",
       description: "Large-scale migrations without a stop in delivery.",
       sameAs: [SITE.github, SITE.linkedin],
-      worksFor: { "@id": id("organization") },
+      worksFor: { "@type": "Organization", name: "Codecask", url: "https://www.codecask.cc" },
       knowsAbout: [
         "Frontend platform engineering",
         "Large-scale migrations",

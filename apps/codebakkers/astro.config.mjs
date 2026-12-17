@@ -7,23 +7,29 @@ import { existsSync, readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { SITE } from "./src/consts.ts";
 
-// Posts: updatedDate ?? pubDate. Other pages: last git commit date of the source file
-// (needs a full clone: fetch-depth 0 in CI).
+// Reuse the post date Astro validated and rendered. Listing pages also depend on post files.
 function lastmod(url) {
   const path = new URL(url).pathname.replace(/^\/|\/$/g, "");
-  const post = path.match(/^blog\/([^/]+)$/)?.[1];
-  const postFile =
-    post && ["md", "mdx"].map((e) => `src/content/posts/${post}.${e}`).find(existsSync);
-  if (postFile) {
-    const front = readFileSync(postFile, "utf8").split("---")[1] ?? "";
-    const date = (k) => front.match(new RegExp(`^${k}:\\s*["']?([^"'\\s]+)`, "m"))?.[1];
-    return new Date(date("updatedDate") ?? date("pubDate")).toISOString();
+  const tag = path.startsWith("blog/tag/");
+  if (path.startsWith("blog/") && !tag) {
+    const html = readFileSync(new URL(`./dist/${path}/index.html`, import.meta.url), "utf8");
+    for (const [, json] of html.matchAll(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+    )) {
+      const entry = JSON.parse(json);
+      if (entry["@type"] === "BlogPosting") return entry.dateModified;
+    }
+    return undefined;
   }
-  const file = `src/pages/${path || "index"}${path.startsWith("blog") && !path.includes("/") ? "/index" : ""}.astro`;
+  const route = tag ? "blog/tag/[tag]" : path === "blog" ? "blog/index" : path || "index";
+  const file = `src/pages/${route}.astro`;
   if (!existsSync(file)) return undefined;
+  const sources = [file];
+  if (!path || path === "blog" || tag) sources.push("src/content/posts");
   return (
-    execFileSync("git", ["log", "-1", "--format=%cI", "--", file], { encoding: "utf8" }).trim() ||
-    undefined
+    execFileSync("git", ["--literal-pathspecs", "log", "-1", "--format=%cI", "--", ...sources], {
+      encoding: "utf8",
+    }).trim() || undefined
   );
 }
 
@@ -42,7 +48,7 @@ export default defineConfig({
       generateLlmsFullTxt: false,
     }),
     sitemap({
-      filter: (page) => !page.includes("/404") && !page.includes("/search"),
+      filter: (page) => !["/404", "/search"].includes(new URL(page).pathname.replace(/\/$/, "")),
       serialize: (item) => ({ ...item, lastmod: lastmod(item.url) }),
     }),
   ],
