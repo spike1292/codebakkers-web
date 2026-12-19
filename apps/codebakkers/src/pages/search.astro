@@ -14,7 +14,8 @@ import Container from "@codebakkers/ui/components/Container.astro";
         <div>
           <div id="search" class="pf"></div>
           <p id="search-fallback" class="fallback" hidden>
-            The search index hasn't been built yet. Run <code>pnpm --filter codebakkers build</code
+            The search index hasn't been built yet. Run <code
+              >bun run --filter codebakkers build</code
             >, or browse <a href="/blog">all posts</a>.
           </p>
           <noscript
@@ -27,7 +28,7 @@ import Container from "@codebakkers/ui/components/Container.astro";
 </BaseLayout>
 
 <script is:inline>
-  // Pagefind assets only exist after a build (`pnpm --filter codebakkers build`).
+  // Pagefind assets only exist after a build (`bun run --filter codebakkers build`).
   // Load them at runtime so the dev server doesn't 404 on missing files.
   (function () {
     function fallback() {

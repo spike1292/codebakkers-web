@@ -1,7 +1,7 @@
 # codebakkers-web
 
 Monorepo for **codebakkers.com** — personal site, blog and company page. **henkbakker.net**
-redirects to it via `apps/henkbakker/_redirects`. Astro · pnpm workspaces · Turborepo · Cloudflare Pages.
+redirects to it via `apps/henkbakker/_redirects`. Astro · Bun workspaces · Turborepo · Cloudflare Pages.
 
 ## Structure
 
@@ -34,13 +34,13 @@ packages/
 
 ## Requirements
 
-- Node 22+ · pnpm 9 (`corepack enable`)
+- Node 22+ · Bun 1.5 (`bun --version`)
 
 ## Develop
 
 ```bash
-pnpm install
-pnpm dev:codebakkers   # http://localhost:4321
+bun install
+bun dev:codebakkers   # http://localhost:4321
 ```
 
 > Search only works after a full build (Pagefind indexes `dist/`).
@@ -48,10 +48,11 @@ pnpm dev:codebakkers   # http://localhost:4321
 ## Build / quality
 
 ```bash
-pnpm build          # also runs `pagefind --site dist`
-pnpm check          # astro check (types)
-pnpm lint           # eslint
-pnpm format         # prettier --write
+bun run build       # also runs `pagefind --site dist`
+bun check           # bun type check (.ts files)
+bun run check:astro # astro check (.astro files)
+bun lint            # bun linter, reads eslint.config.js
+bun fmt             # bun formatter, reads .prettierrc.json; `bun fmt --check` only checks
 ```
 
 ## Deploy — Wrangler + GitHub Actions
@@ -63,8 +64,8 @@ then add these GitHub repo secrets:
 - `CLOUDFLARE_API_TOKEN` (Pages: Edit)
 - `CLOUDFLARE_ACCOUNT_ID`
 
-`.github/workflows/ci.yml` runs build + type-check + lint + format on every PR, plus a best-effort
-a11y (pa11y-ci) and link-check job.
+`.github/workflows/ci.yml` runs build + type-check + lint + format on every PR, plus best-effort
+a11y (pa11y-ci), link-check and `bun audit` jobs.
 
 > **Step-by-step setup runbook: [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md)**
 

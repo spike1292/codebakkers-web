@@ -38,14 +38,14 @@ Propagation is usually minutes, but can take up to 24h. Cloudflare emails you wh
 Install/authenticate Wrangler locally (it's already a devDependency):
 
 ```bash
-pnpm wrangler login
+bunx wrangler login
 ```
 
 Create both projects — names must match the `--project-name` values in `.github/workflows/deploy.yml`:
 
 ```bash
-pnpm wrangler pages project create codebakkers --production-branch main
-pnpm wrangler pages project create henkbakker  --production-branch main  # redirect-only
+bunx wrangler pages project create codebakkers --production-branch main
+bunx wrangler pages project create henkbakker  --production-branch main  # redirect-only
 ```
 
 Each gets a `*.pages.dev` URL you can test against before DNS is live.
@@ -58,7 +58,7 @@ The deploy workflow needs two secrets. Until they're set, CI builds but **skips*
 **Account ID** — Cloudflare dashboard → any zone → right-hand sidebar → **Account ID**, or:
 
 ```bash
-pnpm wrangler whoami
+bunx wrangler whoami
 ```
 
 **API token** — dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**:
@@ -191,7 +191,7 @@ curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakk
 ## Verify
 
 - [ ] Both zones **Active** in Cloudflare
-- [ ] `pnpm wrangler pages project list` shows `codebakkers` + `henkbakker`
+- [ ] `bunx wrangler pages project list` shows `codebakkers` + `henkbakker`
 - [ ] Actions → **Deploy** green, no "skipping deploy" notice
 - [ ] https://codebakkers.com serves over HTTPS
 - [ ] `curl -I https://henkbakker.net/blog/` → `301` to https://codebakkers.com/blog/
@@ -200,7 +200,7 @@ curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakk
 
 ## Action versions
 
-CI pins `pnpm/action-setup@v6` and `cloudflare/wrangler-action@v4` — the majors that target
+CI pins `oven-sh/setup-bun` to Bun 1.5.0 and `cloudflare/wrangler-action@v4` — the majors that target
 Node 24. Older majors still work but emit a Node 20 deprecation warning on every run.
 
 **Note:** `wrangler-action@v4` installs **Wrangler v4** by default (independent of the `wrangler`

@@ -11,15 +11,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
       - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm build
-      - run: pnpm --filter codebakkers check:seo
+        with: { node-version: 22 }
+      - run: bun install --frozen-lockfile
+      - run: bun check
+      - run: bun run check:astro
+      - run: bun lint
+      - run: bun fmt --check
+      - run: bun run build
+      - run: bun run --filter codebakkers check:seo
+
+  audit:
+    runs-on: ubuntu-latest
+    # Best-effort until the known high/critical advisories are fixed by a dependency upgrade PR.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bun audit --audit-level=high
 
   quality:
     runs-on: ubuntu-latest
@@ -28,24 +41,25 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
       - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+        with: { node-version: 22 }
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - name: Link check (internal links only)
         # Skip external URLs: codebakkers.com / codecask.cc aren't
         # necessarily live yet, and third-party sites shouldn't be able to fail our CI.
         run: |
-          pnpm dlx linkinator apps/codebakkers/dist --recurse --silent --skip "^https?://"
+          bunx linkinator apps/codebakkers/dist --recurse --silent --skip "^https?://"
       - name: Accessibility (pa11y-ci)
         run: |
-          pnpm dlx http-server apps/codebakkers/dist -p 8081 -s &
-          # Wait for the server instead of a fixed sleep (pnpm dlx may need to fetch first).
+          bunx http-server apps/codebakkers/dist -p 8081 -s &
+          # Wait for the server instead of a fixed sleep (bunx may need to fetch first).
           for port in 8081; do
             for i in $(seq 1 30); do
               curl -sSf "http://localhost:$port/" > /dev/null && break
               sleep 1
             done
           done
-          pnpm dlx pa11y-ci --config .pa11yci.json
+          bunx pa11y-ci --config .pa11yci.json

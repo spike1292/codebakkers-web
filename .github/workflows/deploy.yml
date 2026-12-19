@@ -32,13 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v6
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
       - uses: actions/setup-node@v5
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
+        with: { node-version: 22 }
+      - run: bun install --frozen-lockfile
       - name: Build ${{ matrix.app }}
         if: matrix.build
-        run: pnpm --filter ${{ matrix.app }} build
+        run: bun run --filter ${{ matrix.app }} build
         env:
           # Cloudflare Web Analytics beacon token.
           # Unset → the Analytics component renders nothing (safe default).
@@ -53,4 +54,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: bun
           command: pages deploy ${{ matrix.dir }} --project-name=${{ matrix.project }} --branch=${{ github.head_ref || github.ref_name }}

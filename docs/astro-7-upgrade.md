@@ -3,7 +3,7 @@
 We're on **Astro 5.18.2**. Latest is **7.1.6** — a two-major jump (5 → 6 → 7).
 `@astrojs/upgrade` handles both hops in one go.
 
-This must be run **on your machine**: it resolves new versions, rewrites `pnpm-lock.yaml`
+This must be run **on your machine**: it resolves new versions, rewrites `bun.lock`
 and needs a real build to verify.
 
 ## Run it
@@ -12,16 +12,16 @@ and needs a real build to verify.
 node -v                     # must be >= 22.12.0 (Astro 6 dropped Node 18/20)
 git switch -c chore/astro-7
 
-pnpm dlx @astrojs/upgrade    # astro + all official integrations
-pnpm install
-pnpm build                   # the real test
-pnpm check && pnpm lint && pnpm format:check
+bunx @astrojs/upgrade    # astro + all official integrations
+bun install
+bun run build                  # the real test
+bun check && bun run check:astro && bun lint && bun fmt --check
 ```
 
 If the toolchain complains, upgrade it too — these must understand the new Rust compiler:
 
 ```bash
-pnpm up -r @astrojs/check prettier-plugin-astro eslint-plugin-astro typescript
+bun update @astrojs/check prettier-plugin-astro eslint-plugin-astro typescript
 ```
 
 ## What actually affects this repo
@@ -61,13 +61,13 @@ Checked against the [v6](https://docs.astro.build/en/guides/upgrade-to/v6/) and
 
 ## Verify before merging
 
-- [ ] `pnpm build` green for both apps
+- [ ] `bun run build` green for both apps
 - [ ] Blog post renders: code blocks highlighted in **both** light and dark
 - [ ] `/search` still works (Pagefind index built + mirrored)
 - [ ] Fonts load (Fraunces headings, Inter body, JetBrains Mono accents)
 - [ ] Homepage portrait renders as AVIF/WebP via `<Picture>`
 - [ ] Spacing around `·` separators looks right (meta line, footer)
-- [ ] `pnpm check`, `pnpm lint`, `pnpm format:check` clean
+- [ ] `bun check`, `bun run check:astro`, `bun lint`, `bun fmt --check` clean
 
 ## Worth knowing
 
