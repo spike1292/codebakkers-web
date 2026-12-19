@@ -1,0 +1,23 @@
+.github/workflows/ci.yml
+  s_ccee0d6ba37902::t_42370ef69e17c5 20
+AGENTS.md
+  s_ccee0d6ba37902::t_80d23e8bd5943a 26-27
+README.md
+  s_ccee0d6ba37902::t_8e4978851f96ce 52-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7908d050d1c63c1557cc3311d9144f232a626695",
+  "prompts": {},
+  "sessions": {
+    "s_ccee0d6ba37902": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2f7b29ab-6090-42cd-bbd5-55b6380c8bbb",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
