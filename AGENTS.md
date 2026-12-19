@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Public monorepo for **codebakkers.com** (personal site, blog, company page) and **henkbakker.net**
-(redirect only). Astro, pnpm workspaces, Turborepo, Cloudflare Pages. Overview: [`README.md`](README.md).
+(redirect only). Astro, Bun workspaces, Turborepo, Cloudflare Pages. Overview: [`README.md`](README.md).
 
 ## Layout
 
@@ -16,16 +16,18 @@ Public monorepo for **codebakkers.com** (personal site, blog, company page) and 
 
 ## Commands
 
-Run from the repo root. pnpm 9 (`packageManager`), Node from `.nvmrc`.
+Run from the repo root. Bun 1.5 (`packageManager`), Node from `.nvmrc`.
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm dev:codebakkers   # http://localhost:4321
-pnpm build             # turbo; codebakkers also runs pagefind
-pnpm preview
-pnpm check             # astro check (types)
-pnpm lint              # eslint
-pnpm format:check      # prettier; pnpm format writes
+bun install --frozen-lockfile
+bun dev:codebakkers    # http://localhost:4321
+bun run build          # turbo; codebakkers also runs pagefind
+bun run preview
+bun run check:astro    # astro check (.astro files); writes .astro/types.d.ts
+bun check              # bun type check (.ts files); needs the line above first
+bun lint               # bun linter, reads eslint.config.js
+bun fmt --check        # prettier options; bun fmt writes
+bun audit --audit-level=high
 ```
 
 There is no test suite. CI (`.github/workflows/ci.yml`) gates on `check`, `lint`, `format:check`
@@ -40,9 +42,9 @@ push to `main`, a preview per PR branch. Without the Cloudflare secrets it build
 
 - The repo is public. Commit only facts that already appear on the live site. `PLAN.md`,
   `weekly/` and `private/` are gitignored and stay that way.
-- Commits follow Conventional Commits; a husky hook runs commitlint and lint-staged (prettier).
-- `pnpm format` rewrites every file prettier sees, untracked files too. Format only what you changed.
-- Site search works only after `pnpm build`: Pagefind indexes `dist/` and the build copies it to
+- Commits follow Conventional Commits; `.githooks/` run commitlint, `bun fmt --staged` and `bun lint --staged` (`bun install` sets `core.hooksPath`).
+- `bun fmt` rewrites every file prettier sees, untracked files too. Format only what you changed.
+- Site search works only after `bun run build`: Pagefind indexes `dist/` and the build copies it to
   `apps/codebakkers/public/pagefind/` (gitignored).
 - Images go in `apps/*/src/assets/` so Astro optimizes them. Files in `public/` ship as they are.
 - Old URLs are redirected in `apps/codebakkers/public/_redirects`. Update it when you move a page.

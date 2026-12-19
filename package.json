@@ -2,23 +2,21 @@
   "name": "codebakkers-web",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@9.15.0",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=24"
   },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
     "preview": "turbo run preview",
-    "check": "turbo run check",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "dev:codebakkers": "pnpm --filter codebakkers dev",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,astro,js,mjs,cjs,json,css,md,yml,yaml}": "prettier --write"
+    "dev:codebakkers": "bun run --filter codebakkers dev",
+    "prepare": "[ -e .git ] && git config core.hooksPath .githooks || true",
+    "check:astro": "turbo run check"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
@@ -26,9 +24,7 @@
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
     "eslint-plugin-astro": "^1.7.0",
-    "husky": "^9.1.7",
     "linkinator": "^6.3.0",
-    "lint-staged": "^15.5.2",
     "pa11y-ci": "^3.1.0",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
