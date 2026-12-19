@@ -23,8 +23,8 @@ bun install --frozen-lockfile
 bun dev:codebakkers    # http://localhost:4321
 bun run build          # turbo; codebakkers also runs pagefind
 bun run preview
-bun check              # bun type check (.ts files)
-bun run check:astro    # astro check (.astro files)
+bun run check:astro    # astro check (.astro files); writes .astro/types.d.ts
+bun check              # bun type check (.ts files); needs the line above first
 bun lint               # bun linter, reads eslint.config.js
 bun fmt --check        # prettier options; bun fmt writes
 bun audit --audit-level=high

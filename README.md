@@ -49,8 +49,8 @@ bun dev:codebakkers   # http://localhost:4321
 
 ```bash
 bun run build       # also runs `pagefind --site dist`
-bun check           # bun type check (.ts files)
-bun run check:astro # astro check (.astro files)
+bun run check:astro # astro check (.astro files); also writes .astro/types.d.ts
+bun check           # bun type check (.ts files); run check:astro first on a fresh clone
 bun lint            # bun linter, reads eslint.config.js
 bun fmt             # bun formatter, reads .prettierrc.json; `bun fmt --check` only checks
 ```
