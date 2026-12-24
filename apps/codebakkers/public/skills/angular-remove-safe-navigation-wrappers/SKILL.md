@@ -59,7 +59,7 @@ Rules:
   change `[src]` on `img` and `video` in version 23.
 - `?? null` also turns a missing last part (`user()` is there, `name` is undefined) into `null`. The
   wrapper left that as `undefined`.
-- `[class.x]` and `[style.x]` count as the same. When two sources set one class or style, `undefined`
+- Class and style bindings count as the same. When two sources set one class or style, `undefined`
   falls back to the other source and `null` removes it.
 - `changed` finds a `?.` directly in the expression, not a value that passed through `@let`, a
   component or a function first. After an HTML entity its column can be a few characters off. A line

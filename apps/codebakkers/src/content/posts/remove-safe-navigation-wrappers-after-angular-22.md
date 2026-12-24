@@ -1,7 +1,7 @@
 ---
 title: "Removing the safe navigation wrappers after Angular 22"
 description: "Angular 22 changed what ?. gives in a template, and ng update wrapped the old behaviour in $safeNavigationMigration. The place that receives the value decides whether a wrapper can go, and a script can sort them."
-pubDate: 2026-12-28
+pubDate: 2026-12-24
 type: deep-dive
 tags: ["angular", "templates", "codemod", "migration"]
 ---
@@ -121,7 +121,7 @@ curl -fsSL "$U/{SKILL.md,unwrap-safe-nav.mjs}" -o "$D/#1"
 node "$D/unwrap-safe-nav.mjs" src
 ```
 
-curl fills `#1` with each name from the braces. Read [`unwrap-safe-nav.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-remove-safe-navigation-wrappers/unwrap-safe-nav.mjs) (about 750 lines) before you use `--write`, and commit first so the change is one diff. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-remove-safe-navigation-wrappers/SKILL.md), with the steps for an agent or for you:
+curl fills `#1` with each name from the braces. Read [`unwrap-safe-nav.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-remove-safe-navigation-wrappers/unwrap-safe-nav.mjs) (about 780 lines) before you use `--write`, and commit first so the change is one diff. This is [the skill file](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/angular-remove-safe-navigation-wrappers/SKILL.md), with the steps for an agent or for you:
 
 ```md
 ---
@@ -185,7 +185,7 @@ Rules:
   change `[src]` on `img` and `video` in version 23.
 - `?? null` also turns a missing last part (`user()` is there, `name` is undefined) into `null`. The
   wrapper left that as `undefined`.
-- `[class.x]` and `[style.x]` count as the same. When two sources set one class or style, `undefined`
+- Class and style bindings count as the same. When two sources set one class or style, `undefined`
   falls back to the other source and `null` removes it.
 - `changed` finds a `?.` directly in the expression, not a value that passed through `@let`, a
   component or a function first. After an HTML entity its column can be a few characters off. A line

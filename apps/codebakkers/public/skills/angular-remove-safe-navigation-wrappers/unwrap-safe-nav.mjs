@@ -94,7 +94,7 @@ const THROWS = {
   meter: ["value", "min", "max", "low", "high", "optimum"],
 };
 const EMPTY = { input: ["value"], textarea: ["value"] };
-const SAME_DIRECTIVE = new Set(["ngIf", "ngForOf", "ngClass", "ngStyle", "ngTemplateOutlet"]);
+const SAME_DIRECTIVE = new Set(["ngIf", "ngForOf", "ngTemplateOutlet"]);
 // Pipes from @angular/common: for each input (0 is the value) the ones that tell them apart.
 const PIPES = { date: [], number: [], percent: [], uppercase: [], lowercase: [], titlecase: [] };
 Object.assign(PIPES, { async: [], keyvalue: [1], currency: [1, 2], slice: [2], json: [0] });
@@ -103,6 +103,7 @@ Object.assign(PIPES, { i18nSelect: [1], i18nPlural: [1] });
 const registry = new ng.DomElementSchemaRegistry();
 const SAFE = { kind: "unwrap", note: "" };
 const review = (note) => ({ kind: "review", note });
+const STYLING = { ...SAFE, map: true }; // also takes an object, where both leave the entry out
 const told = (note) => ({ kind: "review", note, told: true });
 const property = (tag, raw) => {
   const name = registry.getMappedPropName(raw);
@@ -230,21 +231,37 @@ const coreName = (n) => {
 };
 const imported = (id) => {
   for (const st of id.getSourceFile().statements) {
-    const named = ts.isImportDeclaration(st) && st.importClause?.namedBindings;
+    if (!ts.isImportDeclaration(st)) continue;
+    if (st.importClause?.name?.text === id.text)
+      return { name: "default", from: st.moduleSpecifier.text };
+    const named = st.importClause?.namedBindings;
     if (!named || !ts.isNamedImports(named)) continue;
     const spec = named.elements.find((e) => e.name.text === id.text);
     if (spec) return { name: (spec.propertyName ?? spec.name).text, from: st.moduleSpecifier.text };
   }
   return undefined;
 };
+// The compiler options of the workspace, for its path aliases.
+const paths = () => {
+  const file = ["tsconfig.base.json", "tsconfig.json"].find((f) => existsSync(f));
+  const { config } = file ? ts.readConfigFile(file, ts.sys.readFile) : {};
+  const host = { ...ts.sys, readDirectory: () => [] };
+  const { options } = ts.parseJsonConfigFileContent(config ?? {}, host, process.cwd());
+  return { ...options, moduleResolution: ts.ModuleResolutionKind.Bundler };
+};
+let pathOptions;
 // True when a base class comes from a file or package that was not scanned.
 const isForeign = (id) => {
   const from = imported(id)?.from;
   if (!from) return false;
-  if (!from.startsWith(".")) return existsSync(join("node_modules", from));
-  const path = resolve(dirname(id.getSourceFile().fileName), from);
-  const names = [path, `${path}.ts`, join(path, "index.ts"), path.replace(/\.([mc]?)js$/, ".$1ts")];
-  return !names.some((n) => files.has(n));
+  pathOptions ??= paths();
+  const { resolvedModule } = ts.resolveModuleName(
+    from,
+    id.getSourceFile().fileName,
+    pathOptions,
+    ts.sys,
+  );
+  return !resolvedModule || !files.has(realpathSync(resolvedModule.resolvedFileName));
 };
 
 // `open` means: there can be inputs that this script cannot name.
@@ -494,6 +511,7 @@ const scan = (source, ast, sink) => {
     }
     if (n instanceof ng.PropertyRead || n instanceof ng.SafePropertyRead)
       return next(n.receiver, told("part of a longer chain"));
+    if (to.map && n instanceof ng.LiteralMap) return n.values.forEach((e) => next(e, SAFE));
     // Arrays, objects, arrow functions and anything newer: look at every child.
     for (const [key, value] of Object.entries(n)) {
       if (/span$/i.test(key)) continue;
@@ -593,9 +611,10 @@ const bindingSink = (tag, a, own) => {
   if ([type.Attribute, type.Class, type.Style].includes(a.type)) return SAFE;
   if (a.type !== type.Property) return review(`binding ${a.name}`);
   if (own.inputs.has(a.name)) return review(`input ${a.name}`);
+  if (/^ng(Class|Style)$/.test(a.name)) return STYLING;
   if (SAME_DIRECTIVE.has(a.name)) return SAFE;
   if (own.open) return review(`${a.name} can be an inherited or computed input`);
-  if (a.name === "class" || a.name === "style") return SAFE;
+  if (a.name === "class" || a.name === "style") return STYLING;
   return tag ? property(tag, a.name) : review(`[${a.name}] on a template or SVG element`);
 };
 class Visitor extends ng.TmplAstRecursiveVisitor {
@@ -635,7 +654,12 @@ class Visitor extends ng.TmplAstRecursiveVisitor {
     super.visitIfBlockBranch(b);
   }
   visitSwitchBlock(b) {
-    this.scan(b.expression, review("@switch value"));
+    const cases = (b.groups ?? [b]).flatMap((g) => g.cases).filter((c) => c.expression);
+    const literal = (c) => {
+      const e = c.expression.ast ?? c.expression;
+      return e instanceof ng.LiteralPrimitive && !isNullish(e);
+    };
+    this.scan(b.expression, cases.every(literal) ? SAFE : review("@switch value"));
     super.visitSwitchBlock(b);
   }
   visitSwitchBlockCase(c) {
@@ -680,7 +704,7 @@ for (const source of hosts) {
     continue;
   }
   let sink = told("event handler");
-  if (!isEvent && /^(attr|class|style)(\.|$)/.test(name)) sink = SAFE;
+  if (!isEvent && /^(attr|class|style)(\.|$)/.test(name)) sink = STYLING;
   else if (!isEvent) sink = property(source.tag, name);
   scan(source, ast, sink);
 }
