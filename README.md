@@ -1,13 +1,13 @@
 # codebakkers-web
 
 Monorepo for **codebakkers.com** — personal site, blog and company page. **henkbakker.net**
-redirects to it via `apps/henkbakker/_redirects`. Astro · Bun workspaces · Turborepo · Cloudflare Pages.
+redirects to it via `apps/henkbakker/public/_redirects`. Astro · Bun workspaces · Turborepo · Cloudflare Workers.
 
 ## Structure
 
 ```
 apps/
-  henkbakker/    → henkbakker.net — only a `_redirects` file, 301 to codebakkers.com
+  henkbakker/    → henkbakker.net — only a `public/_redirects` file, 301 to codebakkers.com
   codebakkers/   → codebakkers.com — personal site + THE BLOG + company:
                     /, /blog, /blog/<slug>, /cv, /faith, /company, /search, /rss.xml, /privacy, 404
 packages/
@@ -34,7 +34,7 @@ packages/
 
 ## Requirements
 
-- Node 22+ · Bun 1.5 (`bun --version`)
+- Node 22.19+ · Bun 1.5 (`bun --version`)
 
 ## Develop
 
@@ -55,13 +55,13 @@ bun lint            # bun linter, reads eslint.config.js
 bun fmt             # bun formatter, reads .prettierrc.json; `bun fmt --check` only checks
 ```
 
-## Deploy — Wrangler + GitHub Actions
+## Deploy — `cf` + GitHub Actions
 
-`.github/workflows/deploy.yml` builds the app and runs `wrangler pages deploy` on push to `main`
-(and PR previews). Create two Cloudflare Pages projects named **codebakkers** and **henkbakker** (redirect-only),
-then add these GitHub repo secrets:
+`.github/workflows/deploy.yml` builds the apps and deploys them as Cloudflare Workers static assets:
+`cf deploy` on push to `main`, `cf previews deploy` on PRs. Each app has a `cloudflare.config.ts`.
+Add these GitHub repo secrets:
 
-- `CLOUDFLARE_API_TOKEN` (Pages: Edit)
+- `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit)
 - `CLOUDFLARE_ACCOUNT_ID`
 
 `.github/workflows/ci.yml` runs build + type-check + lint + format on every PR, plus best-effort
@@ -73,8 +73,8 @@ a11y (pa11y-ci), link-check and `bun audit` jobs.
 
 1. Add codebakkers.com, henkbakker.net and henkbakker.dev to Cloudflare; switch nameservers at
    Hostinger (.com, .net) and TransIP (.dev).
-2. Attach codebakkers.com to the `codebakkers` project and henkbakker.net + henkbakker.dev to the `henkbakker` project
-   (redirect-only: `apps/henkbakker/_redirects`).
+2. The domains are still on the Pages projects. To move them to the Workers, follow
+   [the switch plan](docs/cloudflare-setup.md#9-switch-the-domains-from-pages-to-workers).
 3. No dashboard redirect rules needed. Old `/posts/*` and `/about` paths are handled by `apps/codebakkers/public/_redirects`.
 
 ## The weekly post (Phase 2 — not built yet)

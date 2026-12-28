@@ -11,6 +11,7 @@ export default [
       "**/dist/**",
       "**/.astro/**",
       "**/.turbo/**",
+      "**/.cloudflare/**",
       "**/public/pagefind/**",
     ],
   },
