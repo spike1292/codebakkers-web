@@ -241,6 +241,11 @@ records them. The token then also needs **Zone · Workers Routes · Edit**.
 - Slash redirects (`/blog` → `/blog/`) use status `307`. Pages used `308`.
 - `workers.dev` URLs send `X-Robots-Tag: noindex` (`apps/codebakkers/public/_headers`).
 - Redirect responses from `henkbakker` do not send the Pages default headers.
+- HTML is served as `text/html` without `charset`; the pages declare it in `<meta>`.
+- A 404 sends `cache-control: public, max-age=0, must-revalidate`. Pages sent `no-store`.
+- Pages adds its own Web Analytics beacon to each page. Workers does not. The beacon from
+  `CF_BEACON_TOKEN_CODEBAKKERS` stays. Before the switch, check in **Web Analytics** that this
+  token's site shows data.
 
 ## Tool versions
 
