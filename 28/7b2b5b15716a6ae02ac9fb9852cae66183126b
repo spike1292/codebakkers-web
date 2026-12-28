@@ -1,0 +1,27 @@
+AGENTS.md
+  s_226b3e09a848dc::t_995032cb515e31 39
+README.md
+  s_226b3e09a848dc::t_12ac1327725fa9 64,76-77
+apps/codebakkers/cloudflare.config.ts
+  s_226b3e09a848dc::t_406fe2255d942f 1,9-12
+apps/henkbakker/cloudflare.config.ts
+  s_226b3e09a848dc::t_ada916b2544fbe 1,9-12
+docs/cloudflare-setup.md
+  s_226b3e09a848dc::t_bfc94d3aca0ab2 6,60-66,84,86-90,92-93,101,186,188-190,192-193,208-209,211,213-216,235,246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "287b2b5b15716a6ae02ac9fb9852cae66183126b",
+  "prompts": {},
+  "sessions": {
+    "s_226b3e09a848dc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3ec9b4c-18f6-4e6b-abc7-6054d873c621",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
