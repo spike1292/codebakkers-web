@@ -207,12 +207,13 @@ Also check `/.well-known/search?q=test` (step 8) and Web Analytics (step 7).
 
 **Roll back**
 
-Revert the commit on `main`; the deploy puts the old version live. Do not delete a route: nothing
-answers behind `100::`.
+Revert the bad commit on `main`; the deploy puts the old version live. Keep the `triggers` and do not
+delete a route: nothing answers behind `100::`.
 
-To go back to Pages while its projects exist: add the hostname to the Pages project as a custom
-domain, wait until it is active, point its DNS record at `<project>.pages.dev` (`CNAME`, proxied), then
-delete the route in the dashboard and in `cloudflare.config.ts`.
+To go back to Pages while its projects exist: replace the `AAAA` record with a proxied `CNAME` to
+`<project>.pages.dev` (the route still answers), add the hostname to the Pages project as a custom
+domain, and wait until it is active. Only then delete the route in the dashboard and in
+`cloudflare.config.ts`.
 
 **Custom Domains (optional, later)**
 
