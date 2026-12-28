@@ -36,7 +36,7 @@ and `build`, in that order. Its `quality` job (linkinator, pa11y-ci) is best eff
 ## Deploy
 
 `.github/workflows/deploy.yml` deploys both apps to Cloudflare Workers static assets with `cf`:
-production on push to `main`, a preview per PR branch. Custom domains: see `docs/cloudflare-setup.md`. Without the Cloudflare secrets it builds and skips the deploy.
+production on push to `main`, a preview per PR branch. Worker routes: see `docs/cloudflare-setup.md`. Without the Cloudflare secrets it builds and skips the deploy.
 
 ## Traps
 

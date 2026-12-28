@@ -45,7 +45,6 @@ jobs:
         if: env.CF_API_TOKEN == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN not set — built successfully, skipping deploy."
 
-      # Keep custom domains and routes out of cloudflare.config.ts until the switch in the docs.
       - name: Deploy ${{ matrix.app }} to Cloudflare Workers
         if: env.CF_API_TOKEN != ''
         working-directory: apps/${{ matrix.app }}
