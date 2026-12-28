@@ -1,0 +1,21 @@
+apps/codebakkers/package.json
+  s_c87b2dd65f9958::t_96ce5753bd0148 22
+packages/ui/package.json
+  s_c87b2dd65f9958::t_155d8733a5f136 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11aa61dbbe2a28e7989e3673c7c69e5ac2de4b5b",
+  "prompts": {},
+  "sessions": {
+    "s_c87b2dd65f9958": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e64613d3-45df-4f41-91f8-9489356ef006",
+        "model": "unknown"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
