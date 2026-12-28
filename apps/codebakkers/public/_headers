@@ -1,5 +1,17 @@
 /
   Link: </llms.txt>; rel="describedby"
 
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
 /*.md
   Content-Type: text/markdown; charset=utf-8
+
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+# Pages sent these by default. Workers does not.
+/*
+  Access-Control-Allow-Origin: *
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff

@@ -1,13 +1,13 @@
 # AGENTS.md
 
 Public monorepo for **codebakkers.com** (personal site, blog, company page) and **henkbakker.net**
-(redirect only). Astro, Bun workspaces, Turborepo, Cloudflare Pages. Overview: [`README.md`](README.md).
+(redirect only). Astro, Bun workspaces, Turborepo, Cloudflare Workers. Overview: [`README.md`](README.md).
 
 ## Layout
 
 - `apps/codebakkers/`: the site. Pages in `src/pages/`, posts in `src/content/posts/`
   (schema in `src/content.config.ts`), site constants in `src/consts.ts`.
-- `apps/henkbakker/`: only a `_redirects` file. No build.
+- `apps/henkbakker/`: only a `public/_redirects` file. No build.
 - `packages/ui/`: `@codebakkers/ui`, the shared brand tokens, global CSS, fonts and components.
 - `docs/`: runbooks. Read the one that matches the task:
   - copy, CV page or post text: [`docs/tone-of-voice.md`](docs/tone-of-voice.md)
@@ -35,8 +35,8 @@ and `build`, in that order. Its `quality` job (linkinator, pa11y-ci) is best eff
 
 ## Deploy
 
-`.github/workflows/deploy.yml` deploys both apps to Cloudflare Pages with Wrangler: production on
-push to `main`, a preview per PR branch. Without the Cloudflare secrets it builds and skips the deploy.
+`.github/workflows/deploy.yml` deploys both apps to Cloudflare Workers static assets with `cf`:
+production on push to `main`, a preview per PR branch. Custom domains: see `docs/cloudflare-setup.md`. Without the Cloudflare secrets it builds and skips the deploy.
 
 ## Traps
 

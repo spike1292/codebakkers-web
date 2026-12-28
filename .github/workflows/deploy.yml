@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  deployments: write
 
 jobs:
   deploy:
@@ -21,14 +20,12 @@ jobs:
       matrix:
         include:
           - app: codebakkers
-            project: codebakkers
             beaconSecret: CF_BEACON_TOKEN_CODEBAKKERS
             build: true
-            dir: apps/codebakkers/dist
+            dir: dist
           - app: henkbakker
-            project: henkbakker
             build: false
-            dir: apps/henkbakker
+            dir: public
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -48,11 +45,18 @@ jobs:
         if: env.CF_API_TOKEN == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN not set — built successfully, skipping deploy."
 
-      - name: Deploy ${{ matrix.project }} to Cloudflare Pages
+      # Keep custom domains and routes out of cloudflare.config.ts until the switch in the docs.
+      - name: Deploy ${{ matrix.app }} to Cloudflare Workers
         if: env.CF_API_TOKEN != ''
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          packageManager: bun
-          command: pages deploy ${{ matrix.dir }} --project-name=${{ matrix.project }} --branch=${{ github.head_ref || github.ref_name }}
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            bunx cf previews deploy ./${{ matrix.dir }} | tee "$RUNNER_TEMP/deploy.json"
+          else
+            bunx cf deploy ./${{ matrix.dir }} | tee "$RUNNER_TEMP/deploy.json"
+          fi
+          { echo '### ${{ matrix.app }}'; echo '```json'; cat "$RUNNER_TEMP/deploy.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

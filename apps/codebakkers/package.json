@@ -19,7 +19,7 @@
     "astro": "^7.1.6",
     "astro-llms-md": "^3.0.4",
     "reading-time": "^1.5.0",
-    "sharp": "^0.34.0"
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

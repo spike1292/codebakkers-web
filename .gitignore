@@ -8,7 +8,7 @@ dist
 .env.*
 !.env.example
 !**/.env.example
-.wrangler
+.cloudflare
 
 # local planning + weekly outputs — never publish
 PLAN.md

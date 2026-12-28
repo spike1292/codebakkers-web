@@ -1,4 +1,4 @@
-# henkbakker.net → codebakkers.com lives in apps/henkbakker/_redirects.
+# henkbakker.net → codebakkers.com lives in apps/henkbakker/public/_redirects.
 # Old codebakkers.com blog paths.
 /posts/*  /blog/  301
 # About page became the CV.

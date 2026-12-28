@@ -1,10 +1,9 @@
 # Cloudflare setup
 
-One-time setup to get **codebakkers.com** live on Cloudflare Pages (with **henkbakker.net** redirecting to it),
-deployed from GitHub Actions via Wrangler (direct upload).
+One-time setup to get **codebakkers.com** live on Cloudflare Workers static assets (with **henkbakker.net** redirecting to it),
+deployed from GitHub Actions with the Cloudflare CLI `cf`.
 
-Order matters: create the Pages projects **before** the first CI deploy — in CI Wrangler can't
-prompt to create a missing project, it just fails.
+> The custom domains are still on the old Pages projects until you run [the switch](#9-switch-the-domains-from-pages-to-workers).
 
 ---
 
@@ -33,22 +32,17 @@ Propagation is usually minutes, but can take up to 24h. Cloudflare emails you wh
 > Hosting** → `henkbakker.dev` → **Nameservers**, replace the `nsone.net` servers with the two
 > Cloudflare nameservers. Registration stays at TransIP; only DNS moves.
 
-## 3. Create the two Pages projects
+## 3. The two Workers
 
-Install/authenticate Wrangler locally (it's already a devDependency):
+Each app has a `cloudflare.config.ts` with the Worker name (`codebakkers`, `henkbakker`). There is
+nothing to create by hand: the first deploy creates the Worker.
 
-```bash
-bunx wrangler login
-```
+| Event          | Command (run in `apps/<app>`) | Result                                      |
+| -------------- | ----------------------------- | ------------------------------------------- |
+| Push to `main` | `cf deploy ./<dir>`           | Production, `<app>.<subdomain>.workers.dev` |
+| Pull request   | `cf previews deploy ./<dir>`  | Preview named after the branch              |
 
-Create both projects — names must match the `--project-name` values in `.github/workflows/deploy.yml`:
-
-```bash
-bunx wrangler pages project create codebakkers --production-branch main
-bunx wrangler pages project create henkbakker  --production-branch main  # redirect-only
-```
-
-Each gets a `*.pages.dev` URL you can test against before DNS is live.
+The URLs are in the job summary of the **Deploy** workflow.
 
 ## 4. GitHub secrets
 
@@ -58,16 +52,16 @@ The deploy workflow needs two secrets. Until they're set, CI builds but **skips*
 **Account ID** — Cloudflare dashboard → any zone → right-hand sidebar → **Account ID**, or:
 
 ```bash
-bunx wrangler whoami
+bunx cf auth whoami
 ```
 
 **API token** — dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**:
 
-| Field      | Value                                 |
-| ---------- | ------------------------------------- |
-| Permission | **Account · Cloudflare Pages · Edit** |
-| Account    | your account                          |
-| TTL        | leave default                         |
+| Field      | Value                                |
+| ---------- | ------------------------------------ |
+| Permission | **Account · Workers Scripts · Edit** |
+| Account    | your account                         |
+| TTL        | leave default                        |
 
 Then add both to the repo — GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
 
@@ -85,24 +79,22 @@ gh secret set CLOUDFLARE_ACCOUNT_ID
 
 Push to `main` — the site should deploy. Check **Actions → Deploy**.
 
-## 5. Attach the custom domains
-
-Per project: Cloudflare dashboard → **Workers & Pages** → select project → **Custom domains** → **Set up a domain**.
+## 5. Custom domains
 
 | Project       | Domains                                                                        |
 | ------------- | ------------------------------------------------------------------------------ |
 | `codebakkers` | `codebakkers.com`, `www.codebakkers.com`                                       |
 | `henkbakker`  | `henkbakker.net`, `www.henkbakker.net`, `henkbakker.dev`, `www.henkbakker.dev` |
 
-Because the zones live in the same account, Cloudflare creates the DNS records itself. HTTPS certs
-issue automatically (a few minutes).
+Do not add `domains` or routes to a `cloudflare.config.ts` before the switch (step 9): a deploy
+from `main` applies them to production.
 
 ## 6. Redirects
 
 `henkbakker.net`, `henkbakker.dev` and the old GitHub Pages site should point at `codebakkers.com`.
 
-**henkbakker.net** and **henkbakker.dev** — nothing to configure. CI deploys `apps/henkbakker/_redirects`
-(`/* → https://codebakkers.com/:splat`) to the `henkbakker` Pages project, which holds the
+**henkbakker.net** and **henkbakker.dev** — nothing to configure. CI deploys `apps/henkbakker/public/_redirects`
+(`/* → https://codebakkers.com/:splat`) to the `henkbakker` Worker, which gets the
 `henkbakker.net` and `henkbakker.dev` custom domains (+ `www`) from step 5.
 
 **spike1292.github.io** — repo archived and GitHub Pages disabled (2026-10). Not Cloudflare's concern.
@@ -188,40 +180,92 @@ curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakk
   grep -oE 'name="agent:(instructions|endpoint|method|documentation)"'
 ```
 
+## 9. Switch the domains from Pages to Workers
+
+Do `henkbakker` first: it is only a redirect. Do one hostname at a time.
+
+**Before**
+
+1. Merge to `main`. Check that both `*.workers.dev` URLs work. From this merge on, the Pages
+   projects get no new deploys: the live domains show the last Pages version until you switch.
+2. Write down each DNS record and Pages custom domain from step 5.
+
+**Test with no downtime (optional)**
+
+3. Add a Worker **route** `<hostname>/*` to the Worker (Worker → **Settings → Domains & Routes**).
+   The route sends live traffic to the Worker while the Pages domain stays. To undo, delete the route.
+
+**Switch**
+
+4. Pages project → **Custom domains** → remove the hostname.
+5. **DNS → Records** → delete its `CNAME`.
+6. Worker → **Settings → Domains & Routes → Add → Custom Domain**. Delete the test route.
+
+**Downtime:** from step 4 or 5 until the certificate is ready. Expect a few minutes per hostname.
+This is an estimate: Cloudflare gives no number. A test route from step 3 does not cover the gap,
+because the hostname has no DNS record then.
+
+**Check**
+
+```bash
+curl -I https://henkbakker.net/blog/            # 301 to https://codebakkers.com/blog/
+curl -I https://codebakkers.com/                # 200
+curl -I https://codebakkers.com/about           # 301 to /cv
+curl -I https://codebakkers.com/does-not-exist  # 404
+```
+
+Also check `/.well-known/search?q=test` (step 8) and Web Analytics (step 7).
+
+**Roll back**
+
+Worker → remove the Custom Domain. Pages project → **Custom domains** → add the hostname again;
+Cloudflare makes the `CNAME` again. The Pages project serves its last deploy. Keep both Pages
+projects until you are sure.
+
+**After**
+
+Add the hostnames as `domains: [...]` to each `cloudflare.config.ts` in a new PR, so the repo
+records them. The token then also needs **Zone · Workers Routes · Edit**.
+
 ## Verify
 
 - [ ] Both zones **Active** in Cloudflare
-- [ ] `bunx wrangler pages project list` shows `codebakkers` + `henkbakker`
 - [ ] Actions → **Deploy** green, no "skipping deploy" notice
 - [ ] https://codebakkers.com serves over HTTPS
 - [ ] `curl -I https://henkbakker.net/blog/` → `301` to https://codebakkers.com/blog/
 - [ ] `https://codebakkers.com/search` returns results (Pagefind index ships with the build)
 - [ ] `curl -s https://codebakkers.com | grep cloudflareinsights` → beacon present (analytics wired)
 
-## Action versions
+## Differences from Pages
 
-CI pins `oven-sh/setup-bun` to Bun 1.5.0 and `cloudflare/wrangler-action@v4` — the majors that target
-Node 24. Older majors still work but emit a Node 20 deprecation warning on every run.
+- Slash redirects (`/blog` → `/blog/`) use status `307`. Pages used `308`.
+- `workers.dev` URLs send `X-Robots-Tag: noindex` (`apps/codebakkers/public/_headers`).
+- Redirect responses from `henkbakker` do not send the Pages default headers.
+- HTML is served as `text/html` without `charset`; the pages declare it in `<meta>`.
+- A 404 sends `cache-control: public, max-age=0, must-revalidate`. Pages sent `no-store`.
+- Pages adds its own Web Analytics beacon to each page. Workers does not. The beacon from
+  `CF_BEACON_TOKEN_CODEBAKKERS` stays. Before the switch, check in **Web Analytics** that this
+  token's site shows data.
 
-**Note:** `wrangler-action@v4` installs **Wrangler v4** by default (independent of the `wrangler`
-devDependency used locally). Pin `wranglerVersion` in the workflow if you ever need v3.
+## Tool versions
+
+CI pins `oven-sh/setup-bun` to Bun 1.5.0. `cf` comes from the lockfile and needs Node 22.19 or later.
 
 ## Troubleshooting
 
-| Symptom                              | Cause / fix                                                                              |
-| ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `Project not found` in CI            | Step 3 wasn't run, or the name doesn't match `--project-name` in deploy.yml              |
-| CI says "skipping deploy"            | `CLOUDFLARE_API_TOKEN` secret missing (step 4)                                           |
-| `Authentication error [code: 10000]` | Token lacks **Cloudflare Pages · Edit**, or wrong account ID                             |
-| Custom domain stuck "Initializing"   | Zone nameservers not active yet — finish step 2 and wait                                 |
-| Old blog URLs 404                    | `_redirects` only applies to the deployed `codebakkers` project; confirm it's in `dist/` |
-| No analytics data                    | Beacon secret missing/misnamed, or the site isn't added under Web Analytics (step 7)     |
+| Symptom                              | Cause / fix                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
+| CI says "skipping deploy"            | `CLOUDFLARE_API_TOKEN` secret missing (step 4)                                          |
+| `Authentication error [code: 10000]` | Token lacks **Workers Scripts · Edit**, or wrong account ID                             |
+| Custom domain stuck "Initializing"   | Zone nameservers not active yet — finish step 2 and wait                                |
+| Old blog URLs 404                    | `_redirects` only applies to the deployed `codebakkers` Worker; confirm it's in `dist/` |
+| No analytics data                    | Beacon secret missing/misnamed, or the site isn't added under Web Analytics (step 7)    |
 
 ## Sources
 
-- [Cloudflare Pages — Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
-- [Cloudflare Pages — Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
+- [Migrate from Pages to Workers](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)
+- [Cloudflare CLI in CI](https://developers.cloudflare.com/cf/ci/)
+- [Workers Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 - [Onboard a domain to Cloudflare](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/)
 - [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/)
 - [AI Search limits and pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/)
-- [cloudflare/wrangler-action](https://github.com/cloudflare/wrangler-action)
