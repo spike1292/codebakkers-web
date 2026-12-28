@@ -3,7 +3,7 @@
 One-time setup to get **codebakkers.com** live on Cloudflare Workers static assets (with **henkbakker.net** redirecting to it),
 deployed from GitHub Actions with the Cloudflare CLI `cf`.
 
-> The custom domains are still on the old Pages projects until you run [the switch](#9-switch-the-domains-from-pages-to-workers).
+> `codebakkers.com` and `henkbakker.net` reach the Workers through [routes](#9-worker-routes). `henkbakker.dev` still runs on Pages.
 
 ---
 
@@ -57,11 +57,13 @@ bunx cf auth whoami
 
 **API token** — dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**:
 
-| Field      | Value                                |
-| ---------- | ------------------------------------ |
-| Permission | **Account · Workers Scripts · Edit** |
-| Account    | your account                         |
-| TTL        | leave default                        |
+| Field          | Value                                  |
+| -------------- | -------------------------------------- |
+| Permission     | **Account · Workers Scripts · Edit**   |
+| Permission     | **Zone · Workers Routes · Edit**       |
+| Account        | your account                           |
+| Zone Resources | `codebakkers.com` and `henkbakker.net` |
+| TTL            | leave default                          |
 
 Then add both to the repo — GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
 
@@ -79,15 +81,16 @@ gh secret set CLOUDFLARE_ACCOUNT_ID
 
 Push to `main` — the site should deploy. Check **Actions → Deploy**.
 
-## 5. Custom domains
+## 5. Hostnames
 
-| Project       | Domains                                                                        |
-| ------------- | ------------------------------------------------------------------------------ |
-| `codebakkers` | `codebakkers.com`, `www.codebakkers.com`                                       |
-| `henkbakker`  | `henkbakker.net`, `www.henkbakker.net`, `henkbakker.dev`, `www.henkbakker.dev` |
+| Hostnames                                | Served by                  |
+| ---------------------------------------- | -------------------------- |
+| `codebakkers.com`, `www.codebakkers.com` | `codebakkers` Worker       |
+| `henkbakker.net`, `www.henkbakker.net`   | `henkbakker` Worker        |
+| `henkbakker.dev`, `www.henkbakker.dev`   | `henkbakker` Pages project |
 
-Do not add `domains` or routes to a `cloudflare.config.ts` before the switch (step 9): a deploy
-from `main` applies them to production.
+The Worker routes are in each `cloudflare.config.ts`. A deploy from `main` applies them to
+production.
 
 ## 6. Redirects
 
@@ -95,7 +98,7 @@ from `main` applies them to production.
 
 **henkbakker.net** and **henkbakker.dev** — nothing to configure. CI deploys `apps/henkbakker/public/_redirects`
 (`/* → https://codebakkers.com/:splat`) to the `henkbakker` Worker, which gets the
-`henkbakker.net` and `henkbakker.dev` custom domains (+ `www`) from step 5.
+`henkbakker.net` routes (+ `www`). `henkbakker.dev` gets the last Pages deploy.
 
 **spike1292.github.io** — repo archived and GitHub Pages disabled (2026-10). Not Cloudflare's concern.
 
@@ -180,30 +183,14 @@ curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakk
   grep -oE 'name="agent:(instructions|endpoint|method|documentation)"'
 ```
 
-## 9. Switch the domains from Pages to Workers
+## 9. Worker routes
 
-Do `henkbakker` first: it is only a redirect. Do one hostname at a time.
+`codebakkers.com`, `www.codebakkers.com`, `henkbakker.net` and `www.henkbakker.net` moved from Pages
+to the Workers with routes on 2026-12-28, with no downtime. The routes are `triggers` in each
+`cloudflare.config.ts`.
 
-**Before**
-
-1. Merge to `main`. Check that both `*.workers.dev` URLs work. From this merge on, the Pages
-   projects get no new deploys: the live domains show the last Pages version until you switch.
-2. Write down each DNS record and Pages custom domain from step 5.
-
-**Test with no downtime (optional)**
-
-3. Add a Worker **route** `<hostname>/*` to the Worker (Worker → **Settings → Domains & Routes**).
-   The route sends live traffic to the Worker while the Pages domain stays. To undo, delete the route.
-
-**Switch**
-
-4. Pages project → **Custom domains** → remove the hostname.
-5. **DNS → Records** → delete its `CNAME`.
-6. Worker → **Settings → Domains & Routes → Add → Custom Domain**. Delete the test route.
-
-**Downtime:** from step 4 or 5 until the certificate is ready. Expect a few minutes per hostname.
-This is an estimate: Cloudflare gives no number. A test route from step 3 does not cover the gap,
-because the hostname has no DNS record then.
+Keep the DNS `CNAME` records, the Pages custom domains and both Pages projects. A route needs a
+proxied DNS record.
 
 **Check**
 
@@ -218,14 +205,15 @@ Also check `/.well-known/search?q=test` (step 8) and Web Analytics (step 7).
 
 **Roll back**
 
-Worker → remove the Custom Domain. Pages project → **Custom domains** → add the hostname again;
-Cloudflare makes the `CNAME` again. The Pages project serves its last deploy. Keep both Pages
-projects until you are sure.
+Delete the route (Worker → **Settings → Domains & Routes**) and remove it from
+`cloudflare.config.ts`, or the next deploy adds it again. Pages then answers with its last deploy.
 
-**After**
+**Custom Domains (optional, later)**
 
-Add the hostnames as `domains: [...]` to each `cloudflare.config.ts` in a new PR, so the repo
-records them. The token then also needs **Zone · Workers Routes · Edit**.
+A Custom Domain replaces the route, the `CNAME` and the Pages custom domain. There is a short gap
+while Cloudflare makes the certificate. For each hostname: remove it from the Pages project, delete
+its `CNAME`, add it as a Custom Domain on the Worker, then delete the route. Record it as
+`domains: [...]` in `cloudflare.config.ts`.
 
 ## Verify
 
@@ -244,8 +232,7 @@ records them. The token then also needs **Zone · Workers Routes · Edit**.
 - HTML is served as `text/html` without `charset`; the pages declare it in `<meta>`.
 - A 404 sends `cache-control: public, max-age=0, must-revalidate`. Pages sent `no-store`.
 - Pages adds its own Web Analytics beacon to each page. Workers does not. The beacon from
-  `CF_BEACON_TOKEN_CODEBAKKERS` stays. Before the switch, check in **Web Analytics** that this
-  token's site shows data.
+  `CF_BEACON_TOKEN_CODEBAKKERS` stays.
 
 ## Tool versions
 
@@ -256,7 +243,7 @@ CI pins `oven-sh/setup-bun` to Bun 1.5.0. `cf` comes from the lockfile and needs
 | Symptom                              | Cause / fix                                                                             |
 | ------------------------------------ | --------------------------------------------------------------------------------------- |
 | CI says "skipping deploy"            | `CLOUDFLARE_API_TOKEN` secret missing (step 4)                                          |
-| `Authentication error [code: 10000]` | Token lacks **Workers Scripts · Edit**, or wrong account ID                             |
+| `Authentication error [code: 10000]` | Token lacks a permission from step 4, or wrong account ID                               |
 | Custom domain stuck "Initializing"   | Zone nameservers not active yet — finish step 2 and wait                                |
 | Old blog URLs 404                    | `_redirects` only applies to the deployed `codebakkers` Worker; confirm it's in `dist/` |
 | No analytics data                    | Beacon secret missing/misnamed, or the site isn't added under Web Analytics (step 7)    |

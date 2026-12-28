@@ -61,7 +61,7 @@ bun fmt             # bun formatter, reads .prettierrc.json; `bun fmt --check` o
 `cf deploy` on push to `main`, `cf previews deploy` on PRs. Each app has a `cloudflare.config.ts`.
 Add these GitHub repo secrets:
 
-- `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit)
+- `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, Workers Routes: Edit)
 - `CLOUDFLARE_ACCOUNT_ID`
 
 `.github/workflows/ci.yml` runs build + type-check + lint + format on every PR, plus best-effort
@@ -73,8 +73,8 @@ a11y (pa11y-ci), link-check and `bun audit` jobs.
 
 1. Add codebakkers.com, henkbakker.net and henkbakker.dev to Cloudflare; switch nameservers at
    Hostinger (.com, .net) and TransIP (.dev).
-2. The domains are still on the Pages projects. To move them to the Workers, follow
-   [the switch plan](docs/cloudflare-setup.md#9-switch-the-domains-from-pages-to-workers).
+2. codebakkers.com and henkbakker.net reach the Workers through
+   [Worker routes](docs/cloudflare-setup.md#9-worker-routes). henkbakker.dev still runs on Pages.
 3. No dashboard redirect rules needed. Old `/posts/*` and `/about` paths are handled by `apps/codebakkers/public/_redirects`.
 
 ## The weekly post (Phase 2 — not built yet)
