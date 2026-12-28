@@ -3,7 +3,7 @@
 One-time setup to get **codebakkers.com** live on Cloudflare Workers static assets (with **henkbakker.net** redirecting to it),
 deployed from GitHub Actions with the Cloudflare CLI `cf`.
 
-> `codebakkers.com` and `henkbakker.net` reach the Workers through [routes](#9-worker-routes). `henkbakker.dev` still runs on Pages.
+> `codebakkers.com`, `henkbakker.net` and `henkbakker.dev` reach the Workers through [routes](#9-worker-routes).
 
 ---
 
@@ -57,13 +57,13 @@ bunx cf auth whoami
 
 **API token** — dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**:
 
-| Field          | Value                                  |
-| -------------- | -------------------------------------- |
-| Permission     | **Account · Workers Scripts · Edit**   |
-| Permission     | **Zone · Workers Routes · Edit**       |
-| Account        | your account                           |
-| Zone Resources | `codebakkers.com` and `henkbakker.net` |
-| TTL            | leave default                          |
+| Field          | Value                                                    |
+| -------------- | -------------------------------------------------------- |
+| Permission     | **Account · Workers Scripts · Edit**                     |
+| Permission     | **Zone · Workers Routes · Edit**                         |
+| Account        | your account                                             |
+| Zone Resources | `codebakkers.com`, `henkbakker.net` and `henkbakker.dev` |
+| TTL            | leave default                                            |
 
 Then add both to the repo — GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
 
@@ -83,11 +83,11 @@ Push to `main` — the site should deploy. Check **Actions → Deploy**.
 
 ## 5. Hostnames
 
-| Hostnames                                | Served by                  |
-| ---------------------------------------- | -------------------------- |
-| `codebakkers.com`, `www.codebakkers.com` | `codebakkers` Worker       |
-| `henkbakker.net`, `www.henkbakker.net`   | `henkbakker` Worker        |
-| `henkbakker.dev`, `www.henkbakker.dev`   | `henkbakker` Pages project |
+| Hostnames                                | Served by            |
+| ---------------------------------------- | -------------------- |
+| `codebakkers.com`, `www.codebakkers.com` | `codebakkers` Worker |
+| `henkbakker.net`, `www.henkbakker.net`   | `henkbakker` Worker  |
+| `henkbakker.dev`, `www.henkbakker.dev`   | `henkbakker` Worker  |
 
 The Worker routes are in each `cloudflare.config.ts`. A deploy from `main` applies them to
 production.
@@ -98,7 +98,7 @@ production.
 
 **henkbakker.net** and **henkbakker.dev** — nothing to configure. CI deploys `apps/henkbakker/public/_redirects`
 (`/* → https://codebakkers.com/:splat`) to the `henkbakker` Worker, which gets the
-`henkbakker.net` routes (+ `www`). `henkbakker.dev` gets the last Pages deploy.
+`henkbakker.net` and `henkbakker.dev` routes (+ `www`).
 
 **spike1292.github.io** — repo archived and GitHub Pages disabled (2026-10). Not Cloudflare's concern.
 
@@ -185,8 +185,8 @@ curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakk
 
 ## 9. Worker routes
 
-`codebakkers.com`, `www.codebakkers.com`, `henkbakker.net` and `www.henkbakker.net` moved from Pages
-to the Workers with routes on 2026-12-28, with no downtime. The routes are `triggers` in each
+`codebakkers.com`, `henkbakker.net` and `henkbakker.dev` (each with `www`) moved from Pages to the
+Workers with routes on 2026-12-28, with no downtime. The routes are `triggers` in each
 `cloudflare.config.ts`.
 
 Keep the DNS `CNAME` records, the Pages custom domains and both Pages projects. A route needs a
@@ -196,6 +196,7 @@ proxied DNS record.
 
 ```bash
 curl -I https://henkbakker.net/blog/            # 301 to https://codebakkers.com/blog/
+curl -I https://henkbakker.dev/blog/            # 301 to https://codebakkers.com/blog/
 curl -I https://codebakkers.com/                # 200
 curl -I https://codebakkers.com/about           # 301 to /cv
 curl -I https://codebakkers.com/does-not-exist  # 404
