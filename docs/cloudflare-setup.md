@@ -189,8 +189,9 @@ curl --fail --silent --show-error --header 'Accept: text/html' 'https://codebakk
 Workers with routes on 2026-12-28, with no downtime. The routes are `triggers` in each
 `cloudflare.config.ts`.
 
-Keep the DNS `CNAME` records, the Pages custom domains and both Pages projects. A route needs a
-proxied DNS record.
+A route needs a proxied DNS record. Each hostname has `AAAA 100::`, proxied: a dummy address, because
+the Worker answers before Cloudflare contacts it. Keep these records. The hostnames are no longer
+custom domains of the Pages projects.
 
 **Check**
 
@@ -206,14 +207,18 @@ Also check `/.well-known/search?q=test` (step 8) and Web Analytics (step 7).
 
 **Roll back**
 
-Delete the route (Worker → **Settings → Domains & Routes**) and remove it from
-`cloudflare.config.ts`, or the next deploy adds it again. Pages then answers with its last deploy.
+Revert the commit on `main`; the deploy puts the old version live. Do not delete a route: nothing
+answers behind `100::`.
+
+To go back to Pages while its projects exist: add the hostname to the Pages project as a custom
+domain, wait until it is active, point its DNS record at `<project>.pages.dev` (`CNAME`, proxied), then
+delete the route in the dashboard and in `cloudflare.config.ts`.
 
 **Custom Domains (optional, later)**
 
-A Custom Domain replaces the route, the `CNAME` and the Pages custom domain. There is a short gap
-while Cloudflare makes the certificate. For each hostname: remove it from the Pages project, delete
-its `CNAME`, add it as a Custom Domain on the Worker, then delete the route. Record it as
+A Custom Domain replaces the route and the DNS record. There can be a short gap while Cloudflare makes
+the certificate. For each hostname: delete its `AAAA` record, add it as a Custom Domain on the Worker,
+then delete the route. Record it as
 `domains: [...]` in `cloudflare.config.ts`.
 
 ## Verify
