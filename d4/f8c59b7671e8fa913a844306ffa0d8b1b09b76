@@ -1,0 +1,19 @@
+docs/cloudflare-setup.md
+  s_226b3e09a848dc::t_09883d0e866190 192-194,210-215,219-221
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d4f8c59b7671e8fa913a844306ffa0d8b1b09b76",
+  "prompts": {},
+  "sessions": {
+    "s_226b3e09a848dc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3ec9b4c-18f6-4e6b-abc7-6054d873c621",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
