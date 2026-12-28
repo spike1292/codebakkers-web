@@ -1,0 +1,19 @@
+apps/codebakkers/public/_redirects
+  s_c87b2dd65f9958::t_29d3595e5a7d1a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a85cc80cd54c4b6ab0f57fd4cd9723bf4658524b",
+  "prompts": {},
+  "sessions": {
+    "s_c87b2dd65f9958": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e64613d3-45df-4f41-91f8-9489356ef006",
+        "model": "unknown"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
