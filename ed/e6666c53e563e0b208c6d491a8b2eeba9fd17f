@@ -1,0 +1,21 @@
+apps/codebakkers/cloudflare.config.ts
+  s_5b9575f74f5fd9::t_279043322a34d6 3,9-15,18
+apps/henkbakker/cloudflare.config.ts
+  s_5b9575f74f5fd9::t_9f4fb8b619076f 3,9-15,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ede6666c53e563e0b208c6d491a8b2eeba9fd17f",
+  "prompts": {},
+  "sessions": {
+    "s_5b9575f74f5fd9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37c50c50-ecbf-4a6f-94fa-8580a3767e55",
+        "model": "unknown"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
