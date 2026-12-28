@@ -1,0 +1,43 @@
+.github/workflows/deploy.yml
+  s_c87b2dd65f9958::t_46d316c0b3e64b 25,28,48-49,51-62
+.gitignore
+  s_c87b2dd65f9958::t_00441636263593 11
+.prettierignore
+  s_c87b2dd65f9958::t_78f4cec7f93555 7
+apps/codebakkers/cloudflare.config.ts
+  s_c87b2dd65f9958::t_968853e084f8c0 1-11
+apps/codebakkers/public/_headers
+  s_c87b2dd65f9958::t_3d8b20207704ad 6-14
+apps/henkbakker/cloudflare.config.ts
+  s_c87b2dd65f9958::t_35b334e3556e88 1-10
+apps/henkbakker/public/_redirects
+  s_c87b2dd65f9958::t_8f127bd053b175 1
+bun.lock
+  s_c87b2dd65f9958::t_76e984612fa529 11,137,139,141,143,145,147,149-153,215,217,219,221,223,225,227,229,231,233,235,237,239,241,243,245,249,253,257,259,261,263,307-308,347-348,357,361,401-406,507-510,551-552,679-680,823-824,831,1273,1635,1739,1747,1773-1775,1797,1813-1816,1823-1824,1851-1852,1885,1887,1915,1917,2021-2066
+eslint.config.js
+  s_c87b2dd65f9958::t_3de4d14fb09fe3 14
+package.json
+  s_c87b2dd65f9958::t_95112fc32ed646 25,34
+AGENTS.md
+  s_c87b2dd65f9958::t_2bba62b69c7371 4,10,38-39
+README.md
+  s_c87b2dd65f9958::t_3a97bbc69880ec 4,10,37,58,60-62,64,76-77
+docs/cloudflare-setup.md
+  s_c87b2dd65f9958::t_3eadd828ef09a2 3-4,6,35,37-38,40-43,45,55,60-64,82,89-90,96-97,183-229,239-243,245,247,251-257,261-263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f03b3a23d17726c55241beda92f1b46cd0be5125",
+  "prompts": {},
+  "sessions": {
+    "s_c87b2dd65f9958": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e64613d3-45df-4f41-91f8-9489356ef006",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Henk Bakker <github@henkbakker.net>"
+    }
+  }
+}
