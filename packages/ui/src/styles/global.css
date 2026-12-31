@@ -436,9 +436,25 @@ hr {
   transition: opacity 0.12s;
 }
 .code-block:hover .copy-btn,
-.copy-btn:focus-visible {
+.copy-btn:focus-visible,
+.copy-btn[data-state] {
   opacity: 1;
 }
-.copy-btn[data-copied="true"] {
+/* Touch has no hover: always show the button, on its own row above the code. */
+@media (hover: none) {
+  .code-block .copy-btn {
+    opacity: 1;
+    min-height: 2rem;
+  }
+  .code-block .copy-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  .code-block pre {
+    padding-top: 3.25rem;
+  }
+}
+.copy-btn[data-state="copied"] {
   background: var(--cb-mint);
 }
