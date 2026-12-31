@@ -36,6 +36,13 @@
   .prose :global(table) {
     margin-bottom: var(--space-6);
   }
+  /* Text stops at about 75 characters a line. Code, tables and drawings use the full column. */
+  .prose > :global(p),
+  .prose > :global(ul),
+  .prose > :global(ol),
+  .prose > :global(blockquote) {
+    max-width: 34em;
+  }
   .prose :global(ul),
   .prose :global(ol) {
     padding-left: 1.3em;

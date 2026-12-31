@@ -287,7 +287,12 @@ import { tagHref } from "../tags";
 </style>
 
 <script>
-  // Add copy buttons to code blocks
+  // Add copy buttons to code blocks. One shared live region announces the result.
+  const status = document.createElement("p");
+  status.className = "sr-only";
+  status.setAttribute("role", "status");
+  document.querySelector("article")?.append(status);
+
   document.querySelectorAll<HTMLPreElement>("pre.astro-code").forEach((pre) => {
     const wrapper = document.createElement("div");
     wrapper.className = "code-block";
@@ -298,16 +303,25 @@ import { tagHref } from "../tags";
     btn.className = "copy-btn";
     btn.textContent = "Copy";
     btn.setAttribute("aria-label", "Copy code to clipboard");
+    let reset: ReturnType<typeof setTimeout> | undefined;
+    const show = (state: "copied" | "failed", text: string, message: string) => {
+      clearTimeout(reset);
+      btn.dataset.state = state;
+      btn.textContent = text;
+      status.textContent = message;
+      reset = setTimeout(() => {
+        delete btn.dataset.state;
+        btn.textContent = "Copy";
+        status.textContent = "";
+      }, 2500);
+    };
     btn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText);
-        btn.textContent = "Copied";
-        btn.dataset.copied = "true";
-        setTimeout(() => {
-          btn.textContent = "Copy";
-          btn.dataset.copied = "false";
-        }, 1500);
-      } catch {}
+        show("copied", "Copied", "Code copied to clipboard");
+      } catch {
+        show("failed", "Copy failed", "Copy failed. Select the code and copy it by hand.");
+      }
     });
     wrapper.appendChild(btn);
   });

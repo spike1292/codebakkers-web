@@ -102,26 +102,37 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
   .hire {
     padding: 0.7rem 1.3rem;
   }
+  /* The bar is two rows here: keep `scroll-padding-top` in global.css above its height. */
   @media (max-width: 56rem) {
     .bar {
       flex-wrap: wrap;
       border-radius: var(--radius-tile);
-      padding: 0.5rem 0.5rem 0.5rem 1.1rem;
-      row-gap: 0.35rem;
+      padding: 0.5rem 0.5rem 0.25rem 1.1rem;
+      row-gap: 0.15rem;
     }
     nav {
       order: 3;
       flex-basis: 100%;
       overflow-x: auto;
       margin-inline: -0.6rem -0.5rem;
-      padding-bottom: 0.15rem;
     }
     nav a {
-      padding: 0.45rem 0.8rem;
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0 0.8rem;
       font-size: 0.95rem;
     }
+    .right :global(.theme-toggle) {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .hire {
+      min-height: 2.75rem;
+    }
   }
-  @media (max-width: 26rem) {
+  /* Phones: logo, theme toggle and button stay on one row. */
+  @media (max-width: 30rem) {
     .bar {
       column-gap: 0.5rem;
     }
@@ -130,11 +141,37 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
       gap: 0.5rem;
     }
     nav a {
-      padding: 0.45rem 0.6rem;
+      padding-inline: 0.6rem;
     }
     .hire {
-      padding: 0.6rem 1rem;
+      padding: 0.5rem 0.85rem;
       font-size: 0.95rem;
+    }
+    .hire .arrow {
+      display: none;
+    }
+  }
+  @media (max-width: 24rem) {
+    .bar :global(.logo .mark) {
+      display: none;
+    }
+    nav a {
+      padding-inline: 0.5rem;
+    }
+  }
+  @media (max-width: 21.5rem) {
+    .bar :global(.logo .mark) {
+      display: inline-grid;
+    }
+    .bar :global(.logo .wordmark) {
+      display: none;
+    }
+    nav ul {
+      gap: 0;
+    }
+    nav a {
+      padding-inline: 0.45rem;
+      font-size: 0.9rem;
     }
   }
 </style>

@@ -13,6 +13,12 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
+/* The site header wraps to two rows here. */
+@media (max-width: 56rem) {
+  html {
+    scroll-padding-top: 8.5rem;
+  }
+}
 body {
   font-family: var(--font-sans);
   font-size: var(--step-0);
@@ -30,6 +36,11 @@ h4 {
   line-height: 1.05;
   font-weight: 800;
   letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
 }
 h1 {
   font-size: var(--step-4);
@@ -430,9 +441,25 @@ hr {
   transition: opacity 0.12s;
 }
 .code-block:hover .copy-btn,
-.copy-btn:focus-visible {
+.copy-btn:focus-visible,
+.copy-btn[data-state] {
   opacity: 1;
 }
-.copy-btn[data-copied="true"] {
+/* Touch has no hover: always show the button, on its own row above the code. */
+@media (hover: none) {
+  .code-block .copy-btn {
+    opacity: 1;
+    min-height: 2rem;
+  }
+  .code-block .copy-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  .code-block pre {
+    padding-top: 3.25rem;
+  }
+}
+.copy-btn[data-state="copied"] {
   background: var(--cb-mint);
 }
