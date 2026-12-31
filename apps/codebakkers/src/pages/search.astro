@@ -13,6 +13,7 @@ import Container from "@codebakkers/ui/components/Container.astro";
       <div class="tile page-body">
         <div>
           <div id="search" class="pf"></div>
+          <p id="search-status" class="sr-only" role="status"></p>
           <p id="search-fallback" class="fallback" hidden>
             The search index hasn't been built yet. Run <code
               >bun run --filter codebakkers build</code
@@ -35,6 +36,27 @@ import Container from "@codebakkers/ui/components/Container.astro";
       const el = document.getElementById("search-fallback");
       if (el) el.hidden = false;
     }
+    // Pagefind UI names its input with a placeholder only and does not announce results.
+    function makeAccessible() {
+      const root = document.getElementById("search");
+      const status = document.getElementById("search-status");
+      const input = root.querySelector("input");
+      if (input) {
+        input.setAttribute("aria-labelledby", "search-h");
+        input.removeAttribute("title");
+      }
+      let timer;
+      new MutationObserver(function () {
+        clearTimeout(timer);
+        // Wait until typing stops, so only the final result count is announced.
+        timer = setTimeout(function () {
+          const message = root.querySelector(".pagefind-ui__message");
+          const text = message ? message.textContent.trim() : "";
+          if (text.startsWith("Searching")) return;
+          if (status.textContent !== text) status.textContent = text;
+        }, 600);
+      }).observe(root, { childList: true, characterData: true, subtree: true });
+    }
     window.addEventListener("DOMContentLoaded", function () {
       const css = document.createElement("link");
       css.rel = "stylesheet";
@@ -48,6 +70,7 @@ import Container from "@codebakkers/ui/components/Container.astro";
       js.onload = function () {
         if (window.PagefindUI) {
           new window.PagefindUI({ element: "#search", showSubResults: true, showImages: false });
+          makeAccessible();
         } else {
           fallback();
         }
