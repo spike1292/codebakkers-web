@@ -109,7 +109,7 @@ The script raises its own error instead of rendering your pages. It shows what a
 
 ## Your next step: run the script
 
-The skill and the script are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/ssr-uncaught-error-probe). Read [`probe.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/ssr-uncaught-error-probe/probe.mjs) (about 240 lines) first, because it crashes the server on purpose. Run it on your own machine or in CI, with environment variables that point at test backends.
+The skill and the script are [on GitHub](https://github.com/spike1292/codebakkers-web/tree/main/apps/codebakkers/public/skills/ssr-uncaught-error-probe). Read [`probe.mjs`](https://github.com/spike1292/codebakkers-web/blob/main/apps/codebakkers/public/skills/ssr-uncaught-error-probe/probe.mjs) (about 250 lines) first, because it crashes the server on purpose. Run it on your own machine or in CI, with environment variables that point at test backends.
 
 Put both files in `.claude/skills/` so Claude Code, or another agent that reads `SKILL.md` files, picks them up. Build your app, then run:
 
@@ -154,7 +154,8 @@ attached: `angular`,
   because winston can take that long to stop the process.
 - `--start <ms>`: how long the server may take to start and answer its first request. Default 30000.
 - Exit 0: every check passed. Exit 1: a check failed. Exit 2: the probe could not run (bad flags,
-  the port is taken, the server did not start). Ctrl-C or a CI timeout also stops the server.
+  the port is taken, the server did not start). Ctrl-C or SIGTERM also stops the server, SIGKILL leaves it
+  running.
 
 ## Rules
 
@@ -189,7 +190,7 @@ attached: `angular`,
   overstate the risk.
 - It cannot tell if the server is still healthy after an error, only that it answers `--url`.
 - With `node:cluster`, or a command that starts the real server as a child process, it tests the
-  first process, not the others.
+  first process, not the others. A child started with `detached: true` keeps running afterwards.
 - A server that closes its IPC channel or removes its `message` listeners cannot be tested (exit 2).
 - The command must start with `node`. For `npm start`, pass the `node` command behind it.
 - It reads handlers after the first request. A handler attached later is not listed.

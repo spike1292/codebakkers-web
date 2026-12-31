@@ -28,7 +28,8 @@ attached: `angular`,
   because winston can take that long to stop the process.
 - `--start <ms>`: how long the server may take to start and answer its first request. Default 30000.
 - Exit 0: every check passed. Exit 1: a check failed. Exit 2: the probe could not run (bad flags,
-  the port is taken, the server did not start). Ctrl-C or a CI timeout also stops the server.
+  the port is taken, the server did not start). Ctrl-C or SIGTERM also stops the server, SIGKILL leaves it
+  running.
 
 ## Rules
 
@@ -63,7 +64,7 @@ attached: `angular`,
   overstate the risk.
 - It cannot tell if the server is still healthy after an error, only that it answers `--url`.
 - With `node:cluster`, or a command that starts the real server as a child process, it tests the
-  first process, not the others.
+  first process, not the others. A child started with `detached: true` keeps running afterwards.
 - A server that closes its IPC channel or removes its `message` listeners cannot be tested (exit 2).
 - The command must start with `node`. For `npm start`, pass the `node` command behind it.
 - It reads handlers after the first request. A handler attached later is not listed.

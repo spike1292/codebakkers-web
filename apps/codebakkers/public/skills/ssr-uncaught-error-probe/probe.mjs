@@ -21,11 +21,18 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 class ProbeError extends Error {}
 
 let current; // the server that runs now
+let interrupted = false;
 
 if (probePid) insideServer();
 else {
-  for (const [signal, code] of Object.entries({ SIGHUP: 129, SIGINT: 130, SIGTERM: 143 })) {
+  for (const [signal, code] of Object.entries({
+    SIGHUP: 129,
+    SIGINT: 130,
+    SIGQUIT: 131,
+    SIGTERM: 143,
+  })) {
     process.on(signal, async () => {
+      interrupted = true;
       if (current) await stopServer(current);
       process.exit(code);
     });
@@ -116,6 +123,7 @@ async function noAnswer(url, ms) {
 }
 
 function startServer(args) {
+  if (interrupted) stop("Interrupted.");
   const hook = `--import=${pathToFileURL(SELF).href}?probe-pid=${process.pid}`;
   const child = spawn(process.execPath, args, {
     env: {
@@ -156,10 +164,12 @@ async function stopServer(server) {
     await server.done;
     clearTimeout(timer);
   }
-  if (current !== server) return;
   // Child processes can outlive the server and keep its port: wait until they are gone too.
   for (let i = 0; i < 40 && kill(server, "SIGKILL"); i++) await sleep(50);
-  current = undefined;
+  // A child in its own process group can still hold these pipes, which would keep the probe alive.
+  server.child.stdout.destroy();
+  server.child.stderr.destroy();
+  if (current === server) current = undefined; // a signal can run this function twice
 }
 
 async function checkError(kind, { url, wait, start, args }) {
@@ -179,11 +189,14 @@ async function checkError(kind, { url, wait, start, args }) {
         if (message?.ssrErrorProbe === "ready") resolve(message.handlers);
       });
       setTimeout(resolve, 5000).unref();
-      server.done.then(() => resolve());
+      server.done.then(() => setTimeout(resolve, 200)); // the reply can arrive after the exit
     });
     const raisedAt = Date.now();
     server.child.send({ ssrErrorProbe: kind }, () => {}); // a closed channel shows as no reply
     const names = await reply;
+    if (!names && server.exited) {
+      stop(`The server stopped by itself after its first answer.\n${server.output}`.trim());
+    }
     if (!names)
       stop(
         "The probe could not reach the server process: it closed its IPC channel or removed the message listeners.",
