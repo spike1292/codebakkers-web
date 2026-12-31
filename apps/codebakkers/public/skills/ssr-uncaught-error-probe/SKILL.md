@@ -18,9 +18,8 @@ files:
 - `rejection`: leaves a promise rejection unhandled.
 - `port in use`: takes the port first, then starts the server. It must stop with a non-zero code.
 
-Each line says `ok` or `FAIL` and what the server did. The first two also list the handlers that were
-attached: `angular`,
-`winston`, the name of your own function, or `none`.
+Each line says `ok` or `FAIL` and what the server did. The first two also list the handlers that
+were attached: `angular`, `winston`, the name of your own function, or `none`.
 
 - `--url`: a page of the server. Its port must be the one the server listens on. Any HTTP status
   counts as an answer. Default `http://localhost:4000/`.
@@ -28,8 +27,8 @@ attached: `angular`,
   because winston can take that long to stop the process.
 - `--start <ms>`: how long the server may take to start and answer its first request. Default 30000.
 - Exit 0: every check passed. Exit 1: a check failed. Exit 2: the probe could not run (bad flags,
-  the port is taken, the server did not start). Ctrl-C or SIGTERM also stops the server, SIGKILL leaves it
-  running.
+  the port is taken, the server did not start). Ctrl-C or SIGTERM also stops the server, SIGKILL
+  leaves it running.
 
 ## Rules
 
@@ -52,16 +51,16 @@ attached: `angular`,
    `src/main.server.ts`. In `server.ts` it has no effect: that file is bundled with its own RxJS.
 6. Run the probe again until it exits 0. Then add it to CI after the production build.
 7. Alert on the log lines for `uncaughtException` and `unhandledRejection`, and on the label from
-   step 5 if you added it: those errors no longer show up as `uncaughtException`. The page that caused the
-   error can still return 200, so the status codes will not show it.
+   step 5 if you added it: those errors no longer show up as `uncaughtException`. The page that
+   caused the error can still return 200, so the status codes will not show it.
 8. Fix the code behind each logged error: give the `subscribe` an `error` callback, or `catchError`
    in the pipe. The lint rules `rxjs-x/no-ignored-error` and `rxjs-x/no-ignored-subscribe` find these.
 
 ## Limits
 
 - The error comes from the probe, not from a render. It shows what an error does once it reaches the
-  process. With zone.js, most errors from a render never get there, so a `FAIL` can
-  overstate the risk.
+  process. With zone.js, most errors from a render never get there, so a `FAIL` can overstate the
+  risk.
 - It cannot tell if the server is still healthy after an error, only that it answers `--url`.
 - With `node:cluster`, or a command that starts the real server as a child process, it tests the
   first process, not the others. A child started with `detached: true` keeps running afterwards.
