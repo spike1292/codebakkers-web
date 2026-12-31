@@ -11,43 +11,43 @@
   --cb-sky: #8fcbf0;
   --cb-blush: #ffc2b0;
 
-  /* Semantic (light) */
-  --color-bg: var(--cb-cream);
-  --color-surface: var(--cb-paper);
-  --color-text: var(--cb-ink);
-  --color-text-soft: #33423b;
-  --color-muted: #56645d;
-  --color-border: #d9cfb8;
-  --color-accent: var(--cb-pine);
-  --color-accent-strong: #154232;
-  --color-mark: var(--cb-coral);
-  --color-code-bg: var(--cb-paper);
+  /* Semantic. light-dark() holds the light value first, then the dark one. */
+  --color-bg: light-dark(var(--cb-cream), #0e1613);
+  --color-surface: light-dark(var(--cb-paper), #17231e);
+  --color-text: light-dark(var(--cb-ink), var(--cb-cream));
+  --color-text-soft: light-dark(#33423b, #d9d2c1);
+  --color-muted: light-dark(#56645d, #a9b3ad);
+  --color-border: light-dark(#d9cfb8, #2c3c35);
+  --color-accent: light-dark(var(--cb-pine), var(--cb-mint));
+  --color-accent-strong: light-dark(#154232, #c9eed3);
+  --color-mark: light-dark(var(--cb-coral), #ff8a6e);
+  --color-code-bg: light-dark(var(--cb-paper), #0d1117);
 
   /* Tiles: background / text / accent (labels, big numbers) */
-  --tile-ink-bg: var(--cb-ink);
+  --tile-ink-bg: light-dark(var(--cb-ink), #1a2822);
   --tile-ink-fg: var(--cb-paper);
   --tile-ink-accent: var(--cb-yellow);
   --tile-pine-bg: var(--cb-pine);
   --tile-pine-fg: var(--cb-paper);
   --tile-pine-accent: var(--cb-mint);
-  --tile-mint-bg: var(--cb-mint);
-  --tile-mint-fg: var(--cb-ink);
-  --tile-mint-accent: var(--cb-ink);
-  --tile-yellow-bg: var(--cb-yellow);
-  --tile-yellow-fg: var(--cb-ink);
-  --tile-yellow-accent: var(--cb-ink);
-  --tile-coral-bg: var(--cb-coral);
-  --tile-coral-fg: var(--cb-ink);
-  --tile-coral-accent: var(--cb-ink);
-  --tile-sky-bg: var(--cb-sky);
-  --tile-sky-fg: var(--cb-ink);
-  --tile-sky-accent: var(--cb-ink);
-  --tile-blush-bg: var(--cb-blush);
-  --tile-blush-fg: var(--cb-ink);
-  --tile-blush-accent: var(--cb-ink);
-  --tile-paper-bg: var(--cb-paper);
-  --tile-paper-fg: var(--cb-ink);
-  --tile-paper-accent: var(--cb-pine);
+  --tile-mint-bg: light-dark(var(--cb-mint), #173a2c);
+  --tile-mint-fg: light-dark(var(--cb-ink), #e9f6ed);
+  --tile-mint-accent: light-dark(var(--cb-ink), var(--cb-mint));
+  --tile-yellow-bg: light-dark(var(--cb-yellow), #3a2f0e);
+  --tile-yellow-fg: light-dark(var(--cb-ink), #fff3d4);
+  --tile-yellow-accent: light-dark(var(--cb-ink), var(--cb-yellow));
+  --tile-coral-bg: light-dark(var(--cb-coral), #43201a);
+  --tile-coral-fg: light-dark(var(--cb-ink), #ffe9e2);
+  --tile-coral-accent: light-dark(var(--cb-ink), #ff8a6e);
+  --tile-sky-bg: light-dark(var(--cb-sky), #132e44);
+  --tile-sky-fg: light-dark(var(--cb-ink), #e4f2fb);
+  --tile-sky-accent: light-dark(var(--cb-ink), var(--cb-sky));
+  --tile-blush-bg: light-dark(var(--cb-blush), #3b2722);
+  --tile-blush-fg: light-dark(var(--cb-ink), #ffece6);
+  --tile-blush-accent: light-dark(var(--cb-ink), var(--cb-blush));
+  --tile-paper-bg: light-dark(var(--cb-paper), #17231e);
+  --tile-paper-fg: light-dark(var(--cb-ink), var(--cb-cream));
+  --tile-paper-accent: light-dark(var(--cb-pine), var(--cb-mint));
 
   /* Type */
   --font-display:
@@ -83,7 +83,7 @@
   --container: 88rem;
   --measure: 42rem;
 
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 @media (max-width: 40rem) {
@@ -93,70 +93,10 @@
   }
 }
 
-/* Dark: ink/pine surfaces, the same accents as highlights */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg: #0e1613;
-    --color-surface: #17231e;
-    --color-text: var(--cb-cream);
-    --color-text-soft: #d9d2c1;
-    --color-muted: #a9b3ad;
-    --color-border: #2c3c35;
-    --color-accent: var(--cb-mint);
-    --color-accent-strong: #c9eed3;
-    --color-mark: #ff8a6e;
-    --color-code-bg: #0d1117;
-    --tile-ink-bg: #1a2822;
-    --tile-paper-bg: #17231e;
-    --tile-paper-fg: var(--cb-cream);
-    --tile-paper-accent: var(--cb-mint);
-    --tile-mint-bg: #173a2c;
-    --tile-mint-fg: #e9f6ed;
-    --tile-mint-accent: var(--cb-mint);
-    --tile-yellow-bg: #3a2f0e;
-    --tile-yellow-fg: #fff3d4;
-    --tile-yellow-accent: var(--cb-yellow);
-    --tile-coral-bg: #43201a;
-    --tile-coral-fg: #ffe9e2;
-    --tile-coral-accent: #ff8a6e;
-    --tile-sky-bg: #132e44;
-    --tile-sky-fg: #e4f2fb;
-    --tile-sky-accent: var(--cb-sky);
-    --tile-blush-bg: #3b2722;
-    --tile-blush-fg: #ffece6;
-    --tile-blush-accent: var(--cb-blush);
-    color-scheme: dark;
-  }
+/* The theme toggle overrides the system setting. */
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --color-bg: #0e1613;
-  --color-surface: #17231e;
-  --color-text: var(--cb-cream);
-  --color-text-soft: #d9d2c1;
-  --color-muted: #a9b3ad;
-  --color-border: #2c3c35;
-  --color-accent: var(--cb-mint);
-  --color-accent-strong: #c9eed3;
-  --color-mark: #ff8a6e;
-  --color-code-bg: #0d1117;
-  --tile-ink-bg: #1a2822;
-  --tile-paper-bg: #17231e;
-  --tile-paper-fg: var(--cb-cream);
-  --tile-paper-accent: var(--cb-mint);
-  --tile-mint-bg: #173a2c;
-  --tile-mint-fg: #e9f6ed;
-  --tile-mint-accent: var(--cb-mint);
-  --tile-yellow-bg: #3a2f0e;
-  --tile-yellow-fg: #fff3d4;
-  --tile-yellow-accent: var(--cb-yellow);
-  --tile-coral-bg: #43201a;
-  --tile-coral-fg: #ffe9e2;
-  --tile-coral-accent: #ff8a6e;
-  --tile-sky-bg: #132e44;
-  --tile-sky-fg: #e4f2fb;
-  --tile-sky-accent: var(--cb-sky);
-  --tile-blush-bg: #3b2722;
-  --tile-blush-fg: #ffece6;
-  --tile-blush-accent: var(--cb-blush);
   color-scheme: dark;
 }
