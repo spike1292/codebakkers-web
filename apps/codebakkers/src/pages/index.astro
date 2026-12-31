@@ -658,56 +658,42 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
               <text class="sv" x="72.5" y="59" font-size="17">Users</text>
               <text class="sv" x="72.5" y="135" font-size="17">CDN</text>
               <text class="sv" x="72.5" y="214" font-size="17">nginx</text>
-              <text class="sm" x="72.5" y="236" font-size="11">redirects</text>
-              <text class="sm" x="72.5" y="254" font-size="11">apps domains</text>
+              <text class="sm" x="72.5" y="236" font-size="12">redirects</text>
+              <text class="sm" x="72.5" y="254" font-size="12">apps domains</text>
               <text class="sv" x="72.5" y="329" font-size="17">SSR</text>
-              <text class="sm" x="72.5" y="346" font-size="11">origin</text>
+              <text class="sm" x="72.5" y="346" font-size="12">origin</text>
               <text class="sv" x="247.5" y="59" font-size="17">Users</text>
               <text class="sv" x="247.5" y="329" font-size="17">SSR</text>
-              <text class="sm" x="247.5" y="346" font-size="11">origin</text>
+              <text class="sm" x="247.5" y="346" font-size="12">origin</text>
             </g>
             <g fill="#15211C">
               <text class="sv" x="189" y="130" font-size="17">CloudFront</text>
               <text class="sv" x="189" y="149" font-size="17">edge</text>
-              <text class="sm" x="189" y="172" font-size="11">✓ redirects</text>
-              <text class="sm" x="189" y="189" font-size="11">✓ apps domains</text>
-              <text class="sb" x="189" y="202" font-size="8.5" opacity=".75" letter-spacing=".5"
-                >CF FUNCTIONS · CDK</text
-              >
+              <text class="sm" x="189" y="167" font-size="12">✓ redirects</text>
+              <text class="sm" x="189" y="183" font-size="12">✓ apps domains</text>
+              <text class="sb" x="189" y="201" font-size="11">CF FUNCTIONS · CDK</text>
             </g>
             <g fill="currentColor">
               <text class="sv" x="190" y="256" font-size="16">nginx</text>
-              <text class="sm" x="190" y="272" font-size="10">last tier</text>
+              <text class="sm" x="190" y="272" font-size="12">last tier</text>
             </g>
             <rect x="262" y="247" width="48" height="20" rx="10" fill="#FF6B4A"></rect>
             <text
               class="sb"
               x="286"
               y="261"
-              font-size="10"
+              font-size="12"
               fill="#15211C"
               text-anchor="middle"
               letter-spacing="1">NEXT</text
             >
             <rect x="0" y="372" width="152" height="24" rx="12" fill="#A8DDB5"></rect>
-            <text
-              class="sb"
-              x="76"
-              y="388"
-              font-size="9.5"
-              fill="#15211C"
-              text-anchor="middle"
-              letter-spacing=".5">SECONDS OF DOWNTIME</text
+            <text class="sb" x="76" y="388" font-size="12" fill="#15211C" text-anchor="middle"
+              >SECONDS OF DOWNTIME</text
             >
             <rect x="162" y="372" width="110" height="24" rx="12" fill="#FFC93C"></rect>
-            <text
-              class="sb"
-              x="217"
-              y="388"
-              font-size="9.5"
-              fill="#15211C"
-              text-anchor="middle"
-              letter-spacing=".5">NO ROLLBACK</text
+            <text class="sb" x="217" y="388" font-size="12" fill="#15211C" text-anchor="middle"
+              >NO ROLLBACK</text
             >
           </svg>
         </div>
@@ -716,7 +702,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
       <article class="tile tile-yellow case case-b" aria-labelledby="case2-h">
         <div class="draw dots">
           <svg
-            class="drawing"
+            class="drawing h"
             viewBox="0 0 700 306"
             role="img"
             aria-label="A grid of 500 project cells: most migrated, the rest in flight. Below it, the delivery line keeps running, with one short break for a one-day production freeze."
@@ -799,6 +785,70 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
               text-anchor="middle"
               letter-spacing="1.5">1-DAY FREEZE</text
             >
+          </svg>
+
+          <svg
+            class="drawing v"
+            viewBox="0 0 350 440"
+            role="img"
+            aria-label="A grid of 500 project cells: most migrated, the rest in flight. Below it, the delivery line keeps running, with one short break for a one-day production freeze."
+          >
+            <defs>
+              <pattern id="donev" width="14" height="14" patternUnits="userSpaceOnUse"
+                ><rect x="1.5" y="1.5" width="11" height="11" rx="3" fill="currentColor"
+                ></rect></pattern
+              >
+              <pattern id="todov" width="14" height="14" patternUnits="userSpaceOnUse"
+                ><rect
+                  x="2.25"
+                  y="2.25"
+                  width="9.5"
+                  height="9.5"
+                  rx="3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-opacity=".55"
+                  stroke-width="1.5"></rect></pattern
+              >
+              <marker
+                id="c2v"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"></path></marker
+              >
+            </defs>
+            <path d="M1 12V28M1 20H349M349 12V28" stroke="currentColor" stroke-width="2" fill="none"
+            ></path>
+            <rect class="pill" x="90" y="4" width="170" height="32" rx="16"></rect>
+            <text
+              class="sb pill-t"
+              x="175"
+              y="25.5"
+              font-size="16"
+              text-anchor="middle"
+              letter-spacing="1">500 PROJECTS</text
+            >
+            <rect x="0" y="42" width="252" height="280" fill="url(#donev)"></rect>
+            <rect x="252" y="42" width="98" height="280" fill="url(#todov)"></rect>
+            <path d="M252 38V330" stroke="#FF6B4A" stroke-width="4" stroke-dasharray="8 5"></path>
+            <g class="sb" font-size="14" fill="currentColor">
+              <text x="244" y="348" text-anchor="end">MIGRATED →</text>
+              <text x="260" y="348">IN FLIGHT</text>
+              <text x="0" y="384">DELIVERY · TEAMS KEPT SHIPPING</text>
+              <text x="205" y="434" text-anchor="middle">1-DAY FREEZE</text>
+            </g>
+            <g stroke="currentColor" stroke-width="4" fill="none">
+              <path d="M0 404H196"></path>
+              <path d="M214 404H346" marker-end="url(#c2v)"></path>
+            </g>
+            <g fill="#FF6B4A" stroke="#15211C" stroke-width="2.5">
+              <circle cx="30" cy="404" r="8"></circle><circle cx="88" cy="404" r="8"
+              ></circle><circle cx="146" cy="404" r="8"></circle><circle cx="248" cy="404" r="8"
+              ></circle><circle cx="302" cy="404" r="8"></circle>
+            </g>
           </svg>
         </div>
         <div class="txt">
